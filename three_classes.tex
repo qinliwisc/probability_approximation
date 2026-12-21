@@ -1,0 +1,621 @@
+% !TeX program = pdflatex
+% !TeX encoding = UTF-8
+\documentclass[11pt]{article}
+\usepackage{tikz}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,fancyhdr}
+\usepackage[colorlinks,urlcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{175666}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink} RESEARCH LEARNING LAB \quad / \quad TRACK C}
+\fancyhead[R]{\small Probability approximation}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+\newtheorem{thm}{Theorem}[section]
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathcal F}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Or}{\mathcal O}
+\newcommand{\B}{\mathcal B}
+\newcommand{\Sg}{\mathcal S}
+\newcommand{\law}{_{\#}}
+\newcommand{\cl}[1]{\overline{#1}^{\,L^2(\gamma)}}
+\newcommand{\sub}[1]{\subsection[#1]{\color{ink}#1}}
+\newtheorem{lem}{Lemma}[section]
+\begin{document}
+
+\newcommand{\NN}{\mathcal N}
+\newcommand{\dn}{\D_{\rm NN}}
+\newcommand{\on}{\Or_{\rm NN}}
+\newcommand{\fn}{\F_{\rm NN}}
+\noindent{\LARGE\bfseries Gaussian generators at a fixed law}
+\section{Three classes and their neural representations}
+Fix $m,d\ge1$, $\gamma=\mathcal N(0,I_m)$ with density $w$, and
+$\mu\in\mathcal P_2(\R^d)$. Maps are identified up to null sets.
+We ask which representatives of $\mu$ can be obtained from one fixed
+representative $G_0$, either exactly or in the strong $L^2(\gamma)$ limit.
+
+\sub{Representatives, rearrangements and transport}
+Define the full class of generators and the measure-preserving maps by
+\begin{align*}
+ \F[\mu]&=\{G\in L^2(\gamma;\R^d):G\law\gamma=\mu\},\\
+ \Sg&=\{T:\R^m\to\R^m\text{ measurable}:T\law\gamma=\gamma\}.
+\end{align*}
+Here $G\law\gamma(A)=\gamma(G^{-1}(A))$. Every such $\mu$ admits a
+representative since the Gaussian space is atomless and standard.
+The identity $\int |G|^2\,d\gamma=\int |y|^2\,d\mu(y)$ gives integrability.
+For $G_0\in\F[\mu]$ define the rearrangement orbit
+\[
+ \Or[G_0]=\{G_0\circ T:T\in\Sg\}.
+\]
+We allow noninvertible $T$, so $\Sg$ is a semigroup. For dynamics take
+\[
+ \B=\{b\in C_c^\infty((0,1)\times\R^m;\R^m):
+          \nabla_x\cdot(w b)=0\}.
+\]
+Equivalently $\nabla\cdot b=x\cdot b$. Extend $b$ by zero at both endpoints.
+Let $\dot X_t^b=b(t,X_t^b)$, $X_0^b=\mathrm{Id}$. The characteristic solution of
+\[
+ \partial_t G+b\cdot\nabla G=0,\qquad G(0,\cdot)=G_0
+\]
+is $\mathcal T_t[G_0;b]=G_0\circ(X_t^b)^{-1}$, interpreted weakly for
+$L^2$ data. Define the reachable set
+\[
+ \D[G_0]=\{\mathcal T_t[G_0;b]: b\in\B,\ 0\le t\le1\}.
+\]
+
+
+\clearpage
+\sub{Which map does the network represent?}
+Let $\NN$ denote finite feedforward ReLU networks of arbitrary size
+with affine output, using the input and output dimensions indicated by
+each formula. Write $U_b=(X_1^b)^{-1}$. Every intermediate inverse flow
+is an endpoint of another admissible velocity. Indeed, choose a smooth
+nondecreasing clock $a$ equal to zero near $0$ and $t$ near $1$.
+Then $X^b_{a(s)}$ has velocity $a'(s)b(a(s),\cdot)\in\B$.
+Define
+\[
+\begin{aligned}
+\fn[\mu]&=\{G_\theta\in\NN:(G_\theta)\law\gamma=\mu\},\\
+\on[G_0]&=\{G_0\circ T_\theta:T_\theta\in\NN\cap\Sg\},\\
+\dn[G_0]&=\{G_0\circ U_{b_\theta}: b_\theta\in\B_{\rm NN}\}.
+\end{aligned}
+\]
+Only the first class requires the resulting generator itself to be a
+ReLU network. In the other two classes $G_0$ is fixed and may be merely
+measurable. All flows here are exact ODE solutions.
+
+\sub{A neural velocity that preserves the Gaussian law}
+We specify a different architecture for the velocity. Put $z=(t,x)$ and
+let $\eta(z)=c\exp[-1/(1-|z|^2)]$ on the unit ball and zero elsewhere,
+with $c$ chosen for unit integral. Write
+$\eta_h(z)=h^{-(m+1)}\eta(z/h)$. Use a smooth radial basis network
+\[
+ A_\theta(z)=\sum_{\ell=1}^N C_\ell\eta_{h_\ell}(z-z_\ell),
+ \qquad C_\ell^\top=-C_\ell,
+\]
+with closed basis balls contained in $(0,1)\times\R^m$. A fixed
+differential operator produces the velocity class $\B_{\rm NN}$ by
+\[
+ (b_\theta)_i=w^{-1}\sum_{j=1}^m\partial_{x_j}(A_\theta)_{ij}.
+\]
+All velocities have compact support. Commuting the two spatial
+derivatives and pairing indices gives
+$\nabla\cdot(wb_\theta)=\sum_{i,j}\partial_i\partial_j(A_\theta)_{ij}=0$.
+Thus $\B_{\rm NN}\subseteq\B$. Section 3 proves density for this
+specific architecture. A smooth finite ReLU velocity would be affine
+since its continuous derivative takes finitely many values, and compact
+support would then force it to vanish.
+
+\clearpage
+\section{Inclusions, closure and regularity}
+All closures below are strong in $L^2(\gamma;\R^d)$. We first show
+\[
+ \D[G_0]\subseteq\Or[G_0]\subseteq\F[\mu].
+\]
+\begin{thm}
+$\D[G_0]\subseteq\Or[G_0]$, and the inclusion can be strict.
+\end{thm}
+\begin{proof}
+Writing $X_t=X_t^b$, the Jacobian equation gives
+\[
+ \frac{d}{dt}\big[w(X_t)\det DX_t\big]
+ =\nabla\cdot(wb)(t,X_t)\det DX_t=0.
+\]
+The product equals $w(x)$ at time zero. Change of variables shows that
+$X_t$ and its inverse preserve $\gamma$. Also $\det DX_t>0$.
+Take $d=m$, $G_0=\mathrm{Id}$ and $R(x)=(-x_1,x_2,\ldots,x_m)$.
+Then $R\in\Or[G_0]$ but $\det DR=-1$. Equality a.e. with a smooth
+inverse flow would imply equality everywhere by continuity.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[draw=ink]
+\filldraw[fill=ink!5] (0,0) ellipse (3.1 and 1.65);
+\filldraw[fill=ink!12] (-.5,0) ellipse (2.25 and 1.25);
+\filldraw[fill=ink!22] (-1,0) ellipse (1.3 and .8);
+\node at (-1,0) {$\D[G_0]$};
+\node at (1,0) {$\Or[G_0]$};
+\node at (2.35,0) {$\F[\mu]$};
+\draw[->,thick] (3.4,0)--node[above]{$L^2$}node[below]{$m\ge2$}(5,0);
+\filldraw[fill=ink!10] (7.3,0) ellipse (2 and 1.65);
+\node at (7.3,0) {$\overline{\D}=\overline{\Or}=\F[\mu]$};
+\end{tikzpicture}
+
+\small The inclusions may be strict. Taking strong closure removes both gaps.
+\end{center}
+\paragraph{Reading the diagram.}
+The common outer set fixes the output distribution. Rearrangement
+allows a measurable change of Gaussian coordinates, while dynamics
+requires this change to arise from smooth transport. The next two
+subsections explain how the measurable and smooth approximations
+are obtained in succession.
+\newpage
+\sub{Exact rearrangement and its obstruction}
+\begin{thm}
+$\Or[G_0]\subseteq\F[\mu]$. Equality holds if $G_0$ is invertible
+modulo null sets with measurable inverse. The inclusion can be strict
+even when $\mu$ is atomless.
+\end{thm}
+\begin{proof}
+For $T\in\Sg$, $(G_0\circ T)\law\gamma=(G_0)\law(T\law\gamma)=\mu$.
+If $H$ is the indicated inverse, $H\law\mu=\gamma$. For any $G\in\F[\mu]$,
+$T=H\circ G$ preserves $\gamma$ and $G_0\circ T=G$ a.e.
+
+For strict inclusion, let $m=d=1$, $G_0(z)=z^2$ and $\mu=\chi_1^2$.
+Write $\Phi$ for the standard Gaussian CDF and $F_\mu$ for the target CDF.
+The strictly increasing map $G=F_\mu^{-1}\circ\Phi$ has law $\mu$
+because $\Phi(Z)$ is uniform for $Z\sim\gamma$.
+If $G=G_0\circ T$ with $T\in\Sg$, then $Y=T(Z)$ is standard normal and
+\[
+ Z=G^{-1}(|Y|^2)\quad\text{a.s.}
+\]
+Thus $\{Y>0\}$ is measurable with respect to $|Y|$ modulo null sets.
+Gaussian symmetry makes this event independent of $|Y|$, hence independent
+of itself. Its probability $1/2$ gives a contradiction.
+\end{proof}
+Invertibility is sufficient but unnecessary. For $G_0\equiv c$, both classes consist
+of the same constant map modulo null sets.
+
+\sub{Strong closure of the rearrangement orbit}
+\begin{thm}
+For every $m\ge1$, $\cl{\Or[G_0]}=\F[\mu]$. The equality persists if
+only a.e. invertible rearrangements are used.
+\end{thm}
+\begin{proof}
+The class $\F[\mu]$ is closed since the joint law of $(G_n,G)$ gives
+$W_2((G_n)\law\gamma,G\law\gamma)\le\|G_n-G\|_{L^2(\gamma)}$.
+
+Fix $G\in\F[\mu]$ and $\varepsilon>0$. Partition $\R^d$ into countably
+many half-open cubes $C_i$ of diameter $\varepsilon/2$. Set
+\[
+ A_i=G^{-1}(C_i),\qquad B_i=G_0^{-1}(C_i).
+\]
+Then $\gamma(A_i)=\mu(C_i)=\gamma(B_i)$. For each positive mass pair,
+the normalized restrictions are atomless standard probability spaces.
+By the measure-space isomorphism theorem each is isomorphic modulo null
+sets to the uniform unit interval. Composing the two identifications
+gives an a.e. invertible $T_i:A_i\to B_i$ carrying the first restriction
+to the second. Glue these maps on the $A_i$, ignoring the null pieces.
+The resulting $T$ preserves $\gamma$ and is invertible modulo null sets.
+
+For a.e. $z\in A_i$, both $G(z)$ and $G_0(T(z))$ lie in $C_i$. Hence
+\[
+ \|G-G_0\circ T\|_{L^2(\gamma)}
+ \le\|G-G_0\circ T\|_{L^\infty(\gamma)}\le\varepsilon/2.
+\]
+This proves density even for unbounded generators.
+\end{proof}
+\newpage
+\sub{Strong closure of the dynamically reachable set}
+\begin{thm}
+For $m\ge2$ and every $G_0\in\F[\mu]$,
+\[
+ \boxed{\cl{\D[G_0]}=\cl{\Or[G_0]}=\F[\mu].}
+\]
+For $m=1$, $\D[G_0]=\{G_0\}$.
+\end{thm}
+\begin{proof}
+In dimension one, $\partial_x(wb)=0$ and compact support force $b=0$.
+For $m\ge2$, Theorems 2.1--2.3 reduce the proof to approximating
+$G_0\circ T$ for fixed $T\in\Sg$.
+
+\emph{Pass to the cube.} The coordinatewise Gaussian CDF
+$\Psi(x)=(\Phi(x_1),\ldots,\Phi(x_m))$ carries $\gamma$ to Lebesgue
+measure on $Q=(0,1)^m$. Set $S=\Psi\circ T\circ\Psi^{-1}$ and
+$f=G_0\circ\Psi^{-1}$. Then $S$ preserves volume and $f\in L^2(Q)$.
+By Brenier--Gangbo, Corollary 1.5, there exist smooth volume-preserving
+diffeomorphisms $P_n$ of $Q$, equal to the identity near the boundary,
+with $P_n\to S$ in $L^2(Q)$.
+
+\emph{Produce flow endpoints.} Fix $P=P_n$, extend it by the identity
+and let $c$ be the center of $Q$. For $0<r\le1$ put
+\[
+ P_r^*(x)=c+r\big[P(c+(x-c)/r)-c\big].
+\]
+Each map preserves volume by conjugation with a dilation. Its support
+relative to the identity lies in a common compact subcube of $Q$, and
+$\|P_r^*-\mathrm{Id}\|_\infty\le r\|P-\mathrm{Id}\|_\infty$.
+Choose smooth $r(t)$ equal to $\delta>0$ near zero and $1$ near one,
+increasing between them. The path $Y_t=P_{r(t)}^*\circ(P_\delta^*)^{-1}$
+starts at the identity and ends uniformly close to $P$ as $\delta\downarrow0$.
+The inverse path $X_t=\Psi^{-1}\circ Y_t^{-1}\circ\Psi$ preserves $\gamma$.
+Its velocity $b_t=\dot X_t\circ X_t^{-1}$ is smooth and compactly supported
+in space and time. Differentiating $\int h(X_t)\,d\gamma=\int h\,d\gamma$
+for test functions $h$ gives $\nabla\cdot(wb_t)=0$. Thus $b\in\B$.
+Choosing $\delta$ separately for each $n$ yields endpoints $U_n=Y_1$
+with $\|U_n-P_n\|_\infty<1/n$.
+
+\emph{Pass to the generator.} For $g\in C(\overline Q;\R^d)$,
+volume preservation gives
+\[
+ \|f\circ U_n-f\circ S\|_2
+ \le 2\|f-g\|_2+\|g\circ U_n-g\circ S\|_2 .
+\]
+The last term vanishes by boundedness, uniform continuity and convergence
+in measure. Density gives $f\circ U_n\to f\circ S$ in $L^2(Q)$.
+Composing with $\Psi$ gives the claimed convergence of transported data.
+\end{proof}
+\noindent\textbf{Limit of the result.} Strong $H^1$ density fails for
+the reflection in Theorem 2.1. A subsequence of strongly convergent
+gradients would converge a.e., forcing a nonnegative limiting determinant.
+
+\smallskip\noindent\small
+Y. Brenier and W. Gangbo, \href{https://www.math.ucla.edu/~wgangbo/publications/brenieg.pdf}
+{\emph{$L^p$ Approximation of Maps by Diffeomorphisms}}, Corollary 1.5.
+
+\normalsize
+\clearpage
+\sub{Sobolev regularity along a dynamic orbit}
+For integers $k\ge0$, let $H^k(\gamma)$ consist of maps whose weak
+derivatives through order $k$ belong to $L^2(\gamma)$, componentwise.
+For $0<\theta<1$ use real interpolation
+\[
+ H^{k+\theta}(\gamma)=(H^k(\gamma),H^{k+1}(\gamma))_{\theta,2}.
+\]
+For a generator $G$ and a nonempty class $\mathcal C$ define
+\[
+ s(G)=\sup\{r\ge0:G\in H^r(\gamma)\},\qquad
+ s_{\rm best}(\mathcal C)=\sup_{G\in\mathcal C}s(G),\qquad
+ s_{\rm worst}(\mathcal C)=\inf_{G\in\mathcal C}s(G).
+\]
+The index may be infinite. A finite index alone does not determine
+membership at the endpoint.
+
+\begin{thm}[Invariance under smooth transport]
+For every $G\in\D[G_0]$ and every finite $r\ge0$,
+\[
+ G\in H^r(\gamma)\quad\Longleftrightarrow\quad G_0\in H^r(\gamma).
+\]
+In particular,
+\[
+ \boxed{s_{\rm best}(\D[G_0])=s_{\rm worst}(\D[G_0])=s(G_0).}
+\]
+\end{thm}
+\begin{proof}
+Write $G=G_0\circ T$ with $T=(X_t^b)^{-1}$. Both $T$ and $T^{-1}$
+preserve $\gamma$ and are smooth diffeomorphisms equal to the identity
+outside a compact set. All their derivatives of positive order are bounded.
+Composition with $T$ is an isometry on $L^2(\gamma)$. At first order,
+\[
+ D(G_0\circ T)=(DG_0\circ T)DT,\qquad
+ \|D(G_0\circ T)\|_{L^2(\gamma)}
+ \le \|DT\|_\infty\|DG_0\|_{L^2(\gamma)}.
+\]
+At order $j\ge1$ the chain rule bounds the derivative pointwise by
+$C_{j,T}\sum_{\ell=1}^j |D^\ell G_0|\circ T$.
+Integrating gives boundedness of composition on each $H^k(\gamma)$,
+first for smooth data and then by density (cut off and mollify locally).
+Interpolation gives boundedness for fractional orders. Applying the
+same argument to $T^{-1}$ yields
+\[
+ C_{r,T}^{-1}\|G_0\|_{H^r(\gamma)}
+ \le \|G\|_{H^r(\gamma)}\le C_{r,T}\|G_0\|_{H^r(\gamma)} .
+\]
+Thus all members have exactly the same set of admissible orders.
+\end{proof}
+The constants depend on the flow. For $m\ge2$, Theorem 2.4 gives
+$\cl{\D[G_0]}=\F[\mu]$. This density concerns only $L^2$ convergence
+and imposes no uniform bounds on higher derivatives along an approximating sequence.
+
+\clearpage
+\sub{How rough can a rearrangement be?}
+\begin{thm}
+If $\mu$ is not a point mass, then
+\[
+ s_{\rm worst}(\F[\mu])=s_{\rm worst}(\Or[G_0])=0,\qquad
+ s(G_0)\le s_{\rm best}(\Or[G_0])\le s_{\rm best}(\F[\mu]).
+\]
+If $G_0$ is invertible modulo null sets the two best orders coincide.
+\end{thm}
+\begin{proof}
+The best-order bounds follow from inclusion and the identity
+rearrangement, and the equality follows from Theorem 2.2.
+For the worst orders choose two disjoint balls in the target with
+positive masses and distance $\delta>0$ between them. Let $E_+,E_-$
+be their preimages under $G_0$.
+
+Inside $(-1,1)^m$ take disjoint slabs
+$I_n\times(-1,1)^{m-1}$ of widths $a_n=c2^{-n}$, $n\ge1$.
+Choose $c$ so small that their total Gaussian mass is below both
+$\gamma(E_+)$ and $\gamma(E_-)$. Divide each slab along the first
+coordinate into $2^{n^2}$ equal strips of width $h_n=a_n2^{-n^2}$.
+Label these alternately $+$ and $-$. By atomlessness choose subsets
+of $E_\pm$ of masses equal to the total corresponding strip masses.
+Map each union of like-labelled strips to its chosen subset and the
+complement to the remaining space by the measure-space isomorphisms
+used in Theorem 2.3. This gives a single $T\in\Sg$.
+
+Write $H=G_0\circ T$. Translation by $h_ne_1$ changes labels throughout
+the $n$th slab except on the last strip. Consequently
+\[
+ \|H(\cdot+h_ne_1)-H\|_{L^2((-1,1)^m,dx)}
+ \ge \delta(2^{m-1}a_n/2)^{1/2}.
+\]
+If $H\in H^r(\gamma)$ for $0<r<1$, the left side is at most
+$C h_n^r\|H\|_{H^r(\gamma)}$. Indeed the difference operator is
+bounded from $L^2(\gamma)$ to local $L^2(dx)$ uniformly for shifts
+below one, since $w$ is bounded below on the enlarged cube.
+Its $H^1(\gamma)$ bound is $O(h_n)$ by integration along segments.
+Interpolation gives the claimed estimate. But
+$a_n^{1/2}/h_n^r\to\infty$ for every $r>0$. Thus $s(H)=0$.
+\end{proof}
+For a point mass all representatives are the same constant a.e.,
+so all orders are infinite. For $G_0=\mathrm{Id}$, the dynamic orbit
+has only infinite orders by Theorem 2.5, whereas the larger classes
+contain the order-zero representative constructed above.
+
+\clearpage
+\section{Closure under neural parameterization}
+\sub{Direct neural generators at fixed and varying laws}
+Write $L^2=L^2(\gamma;\R^d)$ and let $\NN$ consist of finite ReLU
+networks of arbitrary size. All closures in this subsection are in $L^2$.
+The fiber $\F[\mu]$ fixes the output law, and $\fn[\mu]=\NN\cap\F[\mu]$.
+
+\begin{thm}[Direct approximation]
+For any fixed $\mu\in\mathcal P_2(\R^d)$,
+\[
+ \boxed{\overline{\NN\cap\F[\mu]}
+ \ \subseteq\ \overline{\NN}\cap\F[\mu]
+ =\F[\mu]\ \subsetneq\ \overline{\bigcup_\nu\fn[\nu]} .}
+\]
+The first inclusion can be strict. When $\nu$ ranges over all
+$\mathcal P_2(\R^d)$, the last set admits the exact characterization
+\[
+ \boxed{\overline{\bigcup_\nu\fn[\nu]}
+ =\overline{\NN}=L^2=\bigsqcup_\nu\F[\nu].}
+\]
+\end{thm}
+\begin{proof}
+\emph{Varying the law.}
+Each square-integrable generator induces exactly one law of finite
+second moment. The neural union is therefore precisely $\NN$, since
+finite ReLU maps grow at most linearly. To prove density, first
+approximate a given map by a continuous compactly supported $g$.
+For each scalar component, interpolate its samples on a uniform
+one-dimensional grid in each coordinate using products of linear hat
+functions. Only finitely many coefficients are nonzero. The hats form
+a partition of unity and contributing vertices are within one cell
+diameter, so uniform continuity gives uniform convergence as the mesh
+shrinks. Each hat is a finite linear combination of shifted ReLUs.
+Products on $[0,1]$ can be approximated uniformly using
+$4uv=(u+v)^2-(u-v)^2$ and piecewise linear interpolation of the square
+on $[-2,2]$. Clip each intermediate product to $[0,1]$ with ReLUs,
+so errors add over finitely many factors. Thus the finite interpolant
+admits uniform ReLU approximation, which implies $L^2(\gamma)$ density.
+
+
+\emph{Fixing the law of the limit.}
+Since $\overline{\NN}=L^2$, intersecting with $\F[\mu]$ gives
+$\overline{\NN}\cap\F[\mu]=\F[\mu]$. In particular, every
+$G\in\F[\mu]$ is a limit of networks $G_n$ whose laws
+$\nu_n=(G_n)\law\gamma$ satisfy
+\[
+ W_2(\nu_n,\mu)\le\|G_n-G\|_{L^2}\longrightarrow0
+\]
+by using the same Gaussian input. The reverse inclusion from the
+closed union to one fixed fiber fails. Choose $c\in\R^d$ with
+$\delta_c\ne\mu$. The constant network $G\equiv c$ belongs to
+$\fn[\delta_c]$ and lies outside $\F[\mu]$.
+
+\clearpage
+\emph{Fixing the law of every approximant.}
+If $G_n\in\fn[\mu]$
+and $G_n\to G$ in $L^2(\gamma)$, then coupling both outputs through the
+same input gives
+\[
+ W_2(\mu,G\law\gamma)\le\|G_n-G\|_{L^2(\gamma)}\longrightarrow0.
+\]
+Thus $G$ has law $\mu$.
+
+For the uniform law, $\Phi(x_1)$ is a representative. Suppose a finite
+ReLU network $G$ also realizes this law. By continuity and full Gaussian
+support, $0\le G(x)\le1$ everywhere. The network is affine on each
+of finitely many polyhedral cells, obtained by subdividing at activation
+thresholds. Choose a ray $tv$ whose direction is parallel to none of
+the finitely many bounding hyperplanes. Beyond the last intersection
+the ray lies inside one cell. In fact a whole open cone of directions
+near $v$ stays in that cell for all sufficiently large $t$, since the
+leading coefficients in all the defining inequalities retain their
+strict signs.
+
+On that cone $G(tu)=t\,a\cdot u+c$. Boundedness forces $a\cdot u=0$
+for every direction in the cone, hence $a=0$. The cell has positive
+Gaussian mass, so the output has an atom at $c$, a contradiction.
+\end{proof}
+
+\paragraph{One target, two approximation questions.}
+Take $m=d=1$, $\mu=\operatorname{Unif}[0,1]$ and $G=\Phi$.
+Let $G_n$ interpolate $\Phi$ linearly at $k/n$ for
+$-n^2\le k\le n^2$, extended constantly beyond $[-n,n]$.
+Each $G_n$ is a finite ReLU network since each change of slope is
+a multiple of a shifted ReLU. The mesh tends to zero and the expanding
+intervals cover $\R$, so $G_n\to\Phi$ pointwise and in $L^2(\gamma)$
+by bounded convergence. Both constant tails produce atoms of positive
+mass. Hence every $\nu_n=(G_n)\law\gamma$ differs from $\mu$, even
+though $W_2(\nu_n,\mu)\to0$. The preceding proof excludes every
+alternative exact-law ReLU sequence as well. Thus
+\[
+ \overline{\NN\cap\F[\mu]}=\varnothing
+ \quad\text{while}\quad
+ \Phi\in\overline{\NN}\cap\F[\mu]=\F[\mu].
+\]
+\clearpage
+\sub{Neural rearrangements of a fixed generator}
+\begin{thm}[Gaussian rigidity and orbit closure]
+For every $m\ge1$,
+\[
+ \NN\cap\Sg=\{x\mapsto Qx:Q\in O(m)\},\qquad
+ \overline{\on[G_0]}=\on[G_0]=\{G_0\circ Q:Q\in O(m)\}.
+\]
+\end{thm}
+\begin{proof}
+A finite ReLU map $T$ is continuous and affine on finitely many
+polyhedral cells, by successively subdividing at activation thresholds.
+On every full-dimensional cell write $T(x)=A_ix+c_i$.
+Each $A_i$ is nonsingular, since a singular piece sends positive mass
+to a Gaussian-null affine subspace.
+
+Away from the images of cell boundaries there are open regions with
+a fixed set $I$ of inverse branches. Change of variables gives
+\[
+ \sum_{i\in I}|\det A_i|^{-1}w(A_i^{-1}(y-c_i))=w(y).
+\]
+The two sides are analytic, so equality a.e. on such an open region
+implies equality everywhere on $\R^m$. Each summand integrates to one,
+hence $|I|=1$. Comparing the mean and covariance of the remaining
+Gaussian with those of $\gamma$ gives $c_i=0$ and $A_iA_i^\top=I_m$.
+Every full-dimensional cell contributes on some open region.
+
+Adjacent pieces agree on their common facet. If distinct, their
+relative orthogonal map fixes the span of the facet pointwise and
+must be reflection in a hyperplane containing it. The two half-balls
+near an interior facet point would then map onto the same half-ball,
+contradicting uniqueness of the branch. Any two cell interiors can be
+joined by a polygonal path avoiding faces of codimension at least two,
+so the pieces agree globally. Conversely every orthogonal map preserves
+$\gamma$ and is represented using $x=x_+-(-x)_+$.
+
+Finally $Q\mapsto G_0\circ Q$ is continuous in $L^2(\gamma)$.
+For continuous compactly supported data this follows by dominated
+convergence. Approximating $G_0$ by such data costs the same $L^2$
+error for every $Q$ by invariance. Compactness of $O(m)$ proves
+closedness of the image.
+\end{proof}
+
+\clearpage
+\paragraph{A shared counterexample with nonempty classes.}
+Take $m=d=2$, $\mu=\gamma$ and $G_0=\mathrm{Id}$. In this case we can identify both neural classes directly with
+$\NN\cap\Sg$. Theorem 3.2 yields
+\[
+ \overline{\fn[\gamma]}=\overline{\on[\mathrm{Id}]}
+ =\{x\mapsto Qx:Q\in O(2)\}\subsetneq\F[\gamma].
+\]
+Indeed $H(x)=R_{|x|^2}x$, with $R_\alpha$ rotation by angle $\alpha$,
+preserves the radius and translates the conditionally uniform angle.
+It is nonlinear even along a ray, so continuity excludes equality a.e.
+with a linear map.
+
+Since $\Or[\mathrm{Id}]=\F[\gamma]$ by Theorem 2.2, this proves
+strictness relative to the full orbit as well as to the fiber.
+
+\sub{Neural dynamics}
+The following lemma approximates velocities. Theorem 3.3 then transfers
+this approximation to the transported generators.
+\begin{lem}[Velocity density]
+Every $b\in\B$ admits $b_n\in\B_{\rm NN}$ converging uniformly with
+its first spatial derivatives on $[0,1]\times\R^m$.
+\end{lem}
+\begin{proof}
+\emph{Construct a compactly supported potential.}
+Put $v=wb$. We show by induction on $m$ that any smooth compactly
+supported spatially divergence-free $v$ equals the row divergence of a
+smooth compactly supported skew matrix $A$. Time is a parameter.
+For $m=1$ the field vanishes. Write $x=(x',s)$, $s=x_m$, and define
+\[
+ u_i(t,x')=\int_{\R}v_i(t,x',s)\,ds,\qquad i<m.
+\]
+Then $\operatorname{div}_{x'}u=-\int\partial_s v_m\,ds=0$.
+By induction choose a skew potential $B$ for $u$. For a smooth compactly
+supported scalar $\chi$ of integral one, set
+\[
+ A_{ij}=\chi(s)B_{ij}\quad(i,j<m),\qquad
+ A_{im}=-A_{mi}=\int_{-\infty}^s
+ [v_i(t,x',r)-\chi(r)u_i(t,x')]\,dr
+ \quad(i<m)
+\]
+and $A_{mm}=0$. The integral vanishes beyond both ends of a bounded
+interval because its integrand has zero integral. All operations preserve
+smooth time dependence and compact support away from the time endpoints.
+For $i<m$, summing derivatives gives $\chi u_i+v_i-\chi u_i=v_i$.
+For the last row it gives
+$-\int_{-\infty}^s\operatorname{div}_{x'}v'(t,x',r)\,dr=v_m(t,x',s)$,
+where $v'$ consists of the first $m-1$ components.
+
+\emph{Approximate the potential.}
+Extend $A$ by zero. The convolutions $A*\eta_h$ converge in $C^2$
+by uniform continuity of each derivative through order two. For fixed
+small $h$, approximate
+\[
+ (A*\eta_h)(z)=\int A(y)\eta_h(z-y)\,dy
+\]
+by Riemann sums. Uniform continuity on a common compact set gives
+uniform convergence for all derivatives through order two by
+differentiating the kernel. The coefficients are skew and the basis
+balls stay inside the time strip for sufficiently small $h$.
+Taking both errors below $1/n$ yields networks supported in a fixed
+compact set. There $w^{-1}$ and its first derivatives are bounded,
+so applying the velocity formula gives the assertion.
+\end{proof}
+\clearpage
+\begin{thm}[Dynamic closure]
+For $m\ge2$ the architectures of Section 1 satisfy
+\[
+ \boxed{\overline{\dn[G_0]}=\overline{\D[G_0]}=\F[\mu].}
+\]
+\end{thm}
+\begin{proof}
+Given $b\in\B$, take the approximants from Lemma 3.1.
+Integrating backwards from the same terminal point and applying
+Gronwall's inequality gives
+\[
+ \|U_{b_n}-U_b\|_\infty\le
+ e^{\|D_xb\|_\infty}\int_0^1\|b_n(t)-b(t)\|_\infty\,dt\to0.
+\]
+For $g\in C_c(\R^m;\R^d)$, Gaussian invariance gives
+\[
+ \|G_0\circ U_{b_n}-G_0\circ U_b\|_2
+ \le 2\|G_0-g\|_2+\|g\circ U_{b_n}-g\circ U_b\|_2.
+\]
+Uniform continuity and density prove convergence. Thus every dynamic
+representative lies in $\overline{\dn[G_0]}$, and Theorem 2.4 proves
+the equality since $\dn[G_0]\subseteq\D[G_0]$.
+\end{proof}
+Thus for every $G\in\F[\mu]$ some sequence $G_0\circ U_{b_n}\to G$
+preserves the law exactly at every step. For the twist $H$ above neither a direct
+ReLU sequence of that law nor a Gaussian-preserving ReLU rearrangement
+sequence from the identity can converge to it. The dynamic conclusion
+uses exact integration. A time discretization requires its own analysis.
+
+\clearpage
+\sub{Comparing the neural classes}
+\paragraph{No general ordering of the two ReLU closures.}
+Keep $\mu=\gamma$ in dimension two and now choose $G_0=H$ from the
+previous example. The direct closure is $O(2)$ viewed as linear maps,
+whereas the rearrangement closure is $\{H\circ Q:Q\in O(2)\}$.
+They are disjoint since composing a linear $H\circ Q$ with $Q^{-1}$
+would make $H$ linear. If instead $G_0\in\NN$, concatenating networks
+gives $\on[G_0]\subseteq\fn[\mu]$.
+
+\paragraph{Exact dynamic membership.}
+For $G_0=\mathrm{Id}$ in dimension two the reflection of Theorem 2.1
+belongs to both ReLU classes and cannot belong to $\dn$. Conversely,
+some member of $\dn$ lies outside both ReLU classes, since otherwise
+its closure would lie in their common closed orthogonal class, contrary
+to Theorem 3.3. Thus the exact classes admit no universal pairwise
+ordering.
+
+
+\paragraph{Varying the base generator.}
+Allowing a varying neural base and a neural rearrangement gives
+exactly $\NN$ by composition and the choice $T=\mathrm{Id}$.
+Thus the varying-law density result of Theorem 3.1 applies.
+\end{document}

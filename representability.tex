@@ -1,0 +1,335 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,fancyhdr}
+\usepackage[colorlinks,urlcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{175666}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink} RESEARCH LEARNING LAB \quad / \quad TRACK C}
+\fancyhead[R]{\small Probability approximation}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+\newtheorem{thm}{Theorem}[section]
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathcal F}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Or}{\mathcal O}
+\newcommand{\B}{\mathcal B}
+\newcommand{\Sg}{\mathcal S}
+\newcommand{\law}{_{\#}}
+\newcommand{\cl}[1]{\overline{#1}^{\,L^2(\gamma)}}
+\newcommand{\sub}[1]{\subsection[#1]{\color{ink}#1}}
+\begin{document}
+\section[Representability of mu]{Representability of \(\mu\)}
+Fix $m,d\ge1$, $\gamma=\mathcal N(0,I_m)$ with density $w$, and
+$\mu\in\mathcal P_2(\R^d)$. Maps are identified up to null sets.
+We ask which representatives of $\mu$ can be obtained from one fixed
+representative $G_0$, either exactly or in the strong $L^2(\gamma)$ limit.
+
+\sub{Representatives, rearrangements and transport}
+Define the full class of generators and the measure-preserving maps by
+\begin{align*}
+ \F[\mu]&=\{G\in L^2(\gamma;\R^d):G\law\gamma=\mu\},\\
+ \Sg&=\{T:\R^m\to\R^m\text{ measurable}:T\law\gamma=\gamma\}.
+\end{align*}
+Here $G\law\gamma(A)=\gamma(G^{-1}(A))$. Every such $\mu$ admits a
+representative since the Gaussian space is atomless and standard.
+The identity $\int |G|^2\,d\gamma=\int |y|^2\,d\mu(y)$ gives integrability.
+For $G_0\in\F[\mu]$ define the rearrangement orbit
+\[
+ \Or[G_0]=\{G_0\circ T:T\in\Sg\}.
+\]
+We allow noninvertible $T$, so $\Sg$ is a semigroup. For dynamics take
+\[
+ \B=\{b\in C_c^\infty((0,1)\times\R^m;\R^m):
+          \nabla_x\cdot(w b)=0\}.
+\]
+Equivalently $\nabla\cdot b=x\cdot b$. Extend $b$ by zero at both endpoints.
+Let $\dot X_t^b=b(t,X_t^b)$, $X_0^b=\mathrm{Id}$. The characteristic solution of
+\[
+ \partial_t G+b\cdot\nabla G=0,\qquad G(0,\cdot)=G_0
+\]
+is $\mathcal T_t[G_0;b]=G_0\circ(X_t^b)^{-1}$, interpreted weakly for
+$L^2$ data. Define the reachable set
+\[
+ \D[G_0]=\{\mathcal T_t[G_0;b]: b\in\B,\ 0\le t\le1\}.
+\]
+
+\begin{thm}
+$\D[G_0]\subseteq\Or[G_0]$, and the inclusion can be strict.
+\end{thm}
+\begin{proof}
+Writing $X_t=X_t^b$, the Jacobian equation gives
+\[
+ \frac{d}{dt}\big[w(X_t)\det DX_t\big]
+ =\nabla\cdot(wb)(t,X_t)\det DX_t=0.
+\]
+The product equals $w(x)$ at time zero. Change of variables shows that
+$X_t$ and its inverse preserve $\gamma$. Also $\det DX_t>0$.
+Take $d=m$, $G_0=\mathrm{Id}$ and $R(x)=(-x_1,x_2,\ldots,x_m)$.
+Then $R\in\Or[G_0]$ but $\det DR=-1$. Equality a.e. with a smooth
+inverse flow would imply equality everywhere by continuity.
+\end{proof}
+\newpage
+\sub{Exact rearrangement and its obstruction}
+\begin{thm}
+$\Or[G_0]\subseteq\F[\mu]$. Equality holds if $G_0$ is invertible
+modulo null sets with measurable inverse. The inclusion can be strict
+even when $\mu$ is atomless.
+\end{thm}
+\begin{proof}
+For $T\in\Sg$, $(G_0\circ T)\law\gamma=(G_0)\law(T\law\gamma)=\mu$.
+If $H$ is the indicated inverse, $H\law\mu=\gamma$. For any $G\in\F[\mu]$,
+$T=H\circ G$ preserves $\gamma$ and $G_0\circ T=G$ a.e.
+
+For strict inclusion, let $m=d=1$, $G_0(z)=z^2$ and $\mu=\chi_1^2$.
+Write $\Phi$ for the standard Gaussian CDF and $F_\mu$ for the target CDF.
+The strictly increasing map $G=F_\mu^{-1}\circ\Phi$ has law $\mu$
+because $\Phi(Z)$ is uniform for $Z\sim\gamma$.
+If $G=G_0\circ T$ with $T\in\Sg$, then $Y=T(Z)$ is standard normal and
+\[
+ Z=G^{-1}(|Y|^2)\quad\text{a.s.}
+\]
+Thus $\{Y>0\}$ is measurable with respect to $|Y|$ modulo null sets.
+Gaussian symmetry makes this event independent of $|Y|$, hence independent
+of itself. Its probability $1/2$ gives a contradiction.
+\end{proof}
+Invertibility is sufficient but unnecessary. For $G_0\equiv c$, both classes consist
+of the same constant map modulo null sets.
+
+\sub{Strong closure of the rearrangement orbit}
+\begin{thm}
+For every $m\ge1$, $\cl{\Or[G_0]}=\F[\mu]$. The equality persists if
+only a.e. invertible rearrangements are used.
+\end{thm}
+\begin{proof}
+The class $\F[\mu]$ is closed since the joint law of $(G_n,G)$ gives
+$W_2((G_n)\law\gamma,G\law\gamma)\le\|G_n-G\|_{L^2(\gamma)}$.
+
+Fix $G\in\F[\mu]$ and $\varepsilon>0$. Partition $\R^d$ into countably
+many half-open cubes $C_i$ of diameter $\varepsilon/2$. Set
+\[
+ A_i=G^{-1}(C_i),\qquad B_i=G_0^{-1}(C_i).
+\]
+Then $\gamma(A_i)=\mu(C_i)=\gamma(B_i)$. For each positive mass pair,
+the normalized restrictions are atomless standard probability spaces.
+By the measure-space isomorphism theorem each is isomorphic modulo null
+sets to the uniform unit interval. Composing the two identifications
+gives an a.e. invertible $T_i:A_i\to B_i$ carrying the first restriction
+to the second. Glue these maps on the $A_i$, ignoring the null pieces.
+The resulting $T$ preserves $\gamma$ and is invertible modulo null sets.
+
+For a.e. $z\in A_i$, both $G(z)$ and $G_0(T(z))$ lie in $C_i$. Hence
+\[
+ \|G-G_0\circ T\|_{L^2(\gamma)}
+ \le\|G-G_0\circ T\|_{L^\infty(\gamma)}\le\varepsilon/2.
+\]
+This proves density even for unbounded generators.
+\end{proof}
+\newpage
+\sub{Strong closure of the dynamically reachable set}
+\begin{thm}
+For $m\ge2$ and every $G_0\in\F[\mu]$,
+\[
+ \boxed{\cl{\D[G_0]}=\cl{\Or[G_0]}=\F[\mu].}
+\]
+For $m=1$, $\D[G_0]=\{G_0\}$.
+\end{thm}
+\begin{proof}
+In dimension one, $\partial_x(wb)=0$ and compact support force $b=0$.
+For $m\ge2$, Theorems 1.1--1.3 reduce the proof to approximating
+$G_0\circ T$ for fixed $T\in\Sg$.
+
+\emph{Pass to the cube.} The coordinatewise Gaussian CDF
+$\Psi(x)=(\Phi(x_1),\ldots,\Phi(x_m))$ carries $\gamma$ to Lebesgue
+measure on $Q=(0,1)^m$. Set $S=\Psi\circ T\circ\Psi^{-1}$ and
+$f=G_0\circ\Psi^{-1}$. Then $S$ preserves volume and $f\in L^2(Q)$.
+By Brenier--Gangbo, Corollary 1.5, there exist smooth volume-preserving
+diffeomorphisms $P_n$ of $Q$, equal to the identity near the boundary,
+with $P_n\to S$ in $L^2(Q)$.
+
+\emph{Produce flow endpoints.} Fix $P=P_n$, extend it by the identity
+and let $c$ be the center of $Q$. For $0<r\le1$ put
+\[
+ P_r^*(x)=c+r\big[P(c+(x-c)/r)-c\big].
+\]
+Each map preserves volume by conjugation with a dilation. Its support
+relative to the identity lies in a common compact subcube of $Q$, and
+$\|P_r^*-\mathrm{Id}\|_\infty\le r\|P-\mathrm{Id}\|_\infty$.
+Choose smooth $r(t)$ equal to $\delta>0$ near zero and $1$ near one,
+increasing between them. The path $Y_t=P_{r(t)}^*\circ(P_\delta^*)^{-1}$
+starts at the identity and ends uniformly close to $P$ as $\delta\downarrow0$.
+The inverse path $X_t=\Psi^{-1}\circ Y_t^{-1}\circ\Psi$ preserves $\gamma$.
+Its velocity $b_t=\dot X_t\circ X_t^{-1}$ is smooth and compactly supported
+in space and time. Differentiating $\int h(X_t)\,d\gamma=\int h\,d\gamma$
+for test functions $h$ gives $\nabla\cdot(wb_t)=0$. Thus $b\in\B$.
+Choosing $\delta$ separately for each $n$ yields endpoints $U_n=Y_1$
+with $\|U_n-P_n\|_\infty<1/n$.
+
+\emph{Pass to the generator.} For $g\in C(\overline Q;\R^d)$,
+volume preservation gives
+\[
+ \|f\circ U_n-f\circ S\|_2
+ \le 2\|f-g\|_2+\|g\circ U_n-g\circ S\|_2 .
+\]
+The last term vanishes by boundedness, uniform continuity and convergence
+in measure. Density gives $f\circ U_n\to f\circ S$ in $L^2(Q)$.
+Composing with $\Psi$ gives the claimed convergence of transported data.
+\end{proof}
+\noindent\textbf{Limit of the result.} Strong $H^1$ density fails for
+the reflection in Theorem 1.1. A subsequence of strongly convergent
+gradients would converge a.e., forcing a nonnegative limiting determinant.
+
+\smallskip\noindent\small
+Y. Brenier and W. Gangbo, \href{https://www.math.ucla.edu/~wgangbo/publications/brenieg.pdf}
+{\emph{$L^p$ Approximation of Maps by Diffeomorphisms}}, Corollary 1.5.
+
+\normalsize
+\clearpage
+\section{Sobolev regularity along a dynamic orbit}
+For integers $k\ge0$, let $H^k(\gamma)$ consist of maps whose weak
+derivatives through order $k$ belong to $L^2(\gamma)$, componentwise.
+For $0<\theta<1$ use real interpolation
+\[
+ H^{k+\theta}(\gamma)=(H^k(\gamma),H^{k+1}(\gamma))_{\theta,2}.
+\]
+For a generator $G$ and a nonempty class $\mathcal C$ define
+\[
+ s(G)=\sup\{r\ge0:G\in H^r(\gamma)\},\qquad
+ s_{\rm best}(\mathcal C)=\sup_{G\in\mathcal C}s(G),\qquad
+ s_{\rm worst}(\mathcal C)=\inf_{G\in\mathcal C}s(G).
+\]
+The index may be infinite. A finite index alone does not determine
+membership at the endpoint.
+
+\begin{thm}[Invariance under smooth transport]
+For every $G\in\D[G_0]$ and every finite $r\ge0$,
+\[
+ G\in H^r(\gamma)\quad\Longleftrightarrow\quad G_0\in H^r(\gamma).
+\]
+In particular,
+\[
+ \boxed{s_{\rm best}(\D[G_0])=s_{\rm worst}(\D[G_0])=s(G_0).}
+\]
+\end{thm}
+\begin{proof}
+Write $G=G_0\circ T$ with $T=(X_t^b)^{-1}$. Both $T$ and $T^{-1}$
+preserve $\gamma$ and are smooth diffeomorphisms equal to the identity
+outside a compact set. All their derivatives of positive order are bounded.
+Composition with $T$ is an isometry on $L^2(\gamma)$. At first order,
+\[
+ D(G_0\circ T)=(DG_0\circ T)DT,\qquad
+ \|D(G_0\circ T)\|_{L^2(\gamma)}
+ \le \|DT\|_\infty\|DG_0\|_{L^2(\gamma)}.
+\]
+At order $j\ge1$ the chain rule bounds the derivative pointwise by
+$C_{j,T}\sum_{\ell=1}^j |D^\ell G_0|\circ T$.
+Integrating gives boundedness of composition on each $H^k(\gamma)$,
+first for smooth data and then by density (cut off and mollify locally).
+Interpolation gives boundedness for fractional orders. Applying the
+same argument to $T^{-1}$ yields
+\[
+ C_{r,T}^{-1}\|G_0\|_{H^r(\gamma)}
+ \le \|G\|_{H^r(\gamma)}\le C_{r,T}\|G_0\|_{H^r(\gamma)} .
+\]
+Thus all members have exactly the same set of admissible orders.
+\end{proof}
+The constants depend on the flow. For $m\ge2$, Section 1 gives
+$\cl{\D[G_0]}=\F[\mu]$. This density concerns only $L^2$ convergence
+and imposes no uniform bounds on higher derivatives along an approximating sequence.
+
+\clearpage
+\section{Continuous generators and the geometry of support}
+For a target $E\subseteq\R^d$ with its relative topology and a probability
+$\rho$ on $E$, define
+\[
+ \operatorname{supp}_E\rho
+ =\{y\in E:\rho(B_\varepsilon(y)\cap E)>0\text{ for all }\varepsilon>0\}.
+\]
+For every continuous $G:\R^m\to E$,
+\[
+ \operatorname{supp}_E(G\law\gamma)=\overline{G(\R^m)}^{\,E}.
+\]
+Indeed, any relative neighborhood meeting the image has a nonempty open
+preimage, hence positive Gaussian mass. Outside the closure some neighborhood
+misses the image. The support is therefore connected.
+
+\sub{Scalar targets}
+Let $\Phi$ denote the standard normal distribution function.
+\begin{thm}
+For every $m\ge1$ a probability on $\R$ is a continuous image in law
+of $\gamma$ if and only if its support is an interval, allowing singletons
+and unbounded intervals.
+\end{thm}
+\begin{proof}
+Necessity follows from the support identity above. Conversely let
+$F(x)=\rho((-\infty,x])$ and $Q(u)=\inf\{x:F(x)\ge u\}$ for $0<u<1$.
+The limits of $F$ at infinity make $Q$ finite, and right continuity gives
+\[
+ Q(u)\le x\quad\Longleftrightarrow\quad u\le F(x).
+\]
+Consequently $Q(U)$ has law $\rho$ for uniform $U$.
+
+If the nondecreasing $Q$ is discontinuous at an interior $u$, put
+$a=Q(u-)$ and $b=Q(u+)$. Then $a<b$. For $v<u$ we have $Q(v)\le a$,
+and for $v>u$ we have $Q(v)\ge b$. Hence
+\[
+ \rho((-\infty,a])\ge u,\qquad \rho((a,b))=0,\qquad
+ \rho([b,\infty))\ge1-u.
+\]
+The single value $v=u$ has zero uniform probability. This gap separates
+the support, a contradiction. Thus $G(z)=Q(\Phi(z_1))$ is continuous.
+No endpoint continuity is required since $\Phi$ takes values in $(0,1)$.
+\end{proof}
+
+\paragraph{Atoms and gaps.}
+An atom at $x$ makes $Q$ constant on $(F(x-),F(x)]\cap(0,1)$.
+For example, $\rho=\tfrac12\delta_0+\tfrac12\operatorname{Unif}[0,1]$
+has $Q(u)=\max(0,2u-1)$. By contrast, separating the atom from the
+uniform part by moving it to $-1$ introduces a jump at $1/2$.
+
+\sub{Why connected support alone fails in higher dimensions}
+The image of a continuous generator is path connected, lies in the
+support and carries the entire law. It is Borel since it is a countable
+union of images of compact balls. Thus one path component of the support
+must carry the law.
+
+Consider $A=\{(x,\sin(1/x)):0<x\le1\}$ and
+$B=\{0\}\times[-1,1]$. Their union is connected as the closure of $A$.
+Let $U$ be uniform on $(0,1)$ and take the equal mixture of the laws of
+$(U,\sin(1/U))$ and $(0,2U-1)$. Its support is $A\cup B$ by continuity
+on the parameter interval and full support of the uniform law there.
+
+No path in this union joins $B$ to $A$. Indeed, after the last time
+$t_0$ at which its first coordinate is zero, that coordinate is positive.
+On each sufficiently short interval $[t_0,t_0+\varepsilon]$ it takes
+every value between zero and its positive endpoint value. The second
+coordinate therefore attains both $1$ and $-1$ arbitrarily close to
+$t_0$, contradicting continuity. Since each piece has mass $1/2$, no
+continuous generator exists. The graph law alone has the very same
+support and is generated continuously by taking $U=\Phi(z_1)$.
+\sub{Changing the target space}
+Give $A$ the subspace topology. It is open in $S=A\cup B$, though
+not in $\R^2$. The map $h(x)=(x,\sin(1/x))$ is a homeomorphism
+from $(0,1]$ onto $A$, with inverse the first projection $p$.
+
+\begin{thm}
+A probability $\rho$ on $A$ admits a continuous $A$-valued Gaussian
+generator if and only if its support relative to $A$ is connected.
+\end{thm}
+\begin{proof}
+Necessity follows from the support identity with relative closure.
+For sufficiency, $\eta=p_\#\rho$ has connected relative support by
+homeomorphism, hence connected support in $\R$ by taking closure.
+Its quantile $Q$ is continuous on $(0,1)$. Since $\eta((0,x])\to0$
+as $x\downarrow0$, each $Q(u)$ is strictly positive for $u>0$,
+and $Q(u)\le1$. Thus $h(Q(\Phi(z_1)))$ is continuous and has law $\rho$.
+\end{proof}
+In particular every full-support law on $A$ is realizable. Its
+ambient support is still $S$. The earlier obstruction used positive
+mass on both components, not merely the presence of limit points.
+
+Equivalently, for this graph $A$,
+\[
+ \{G\law\gamma:G\in C(\R^m;A)\}
+ =\{\rho\in\mathcal P(A):\operatorname{supp}_A\rho
+       \text{ is connected}\}.
+\]
+\end{document}

@@ -1,14 +1,1272 @@
-\documentclass{article}
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{tikz,amsmath,amssymb,amsthm,xcolor,fancyhdr}
 \usepackage[utf8]{inputenc}
+\usepackage[colorlinks,urlcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{175666}
+% \pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{ink} RESEARCH LEARNING LAB \quad / \quad TRACK C}
+\fancyhead[R]{\small Probability approximation}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{lem}{Lemma}[section]
+\newtheorem{example}{Example}[section]
+\newtheorem{remark}{Remark}[section]
+\newcommand{\bbR}{\mathbb R}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\calP}{\mathcal P}
+\newcommand{\calD}{\mathcal D}
+\newcommand{\calO}{\mathcal O}
+\newcommand{\calB}{\mathcal B}
+\newcommand{\calS}{\mathcal S}
+\newcommand{\NN}{\mathcal N}
+\newcommand{\dn}{\calD_{\rm NN}}
+\newcommand{\on}{\calO_{\rm NN}}
+\newcommand{\fn}{\calF_{\rm NN}}
 
-\title{Project Title}
-\author{Your Name}
+\newcommand{\law}{_{\#}}
+\newcommand{\cl}[1]{\overline{#1}^{\,L^2(\gamma)}}
+\newcommand{\sub}[1]{\subsection[#1]{\color{ink}#1}}
+\newtheorem{cor}{Corollary}[section]
+
+
+
+\title{Three representations for a probability measure}
+\author{Qin}
 \date{\today}
 
 \begin{document}
 \maketitle
 
 \section{Introduction}
-Hello, world.
+Fix $\mu\in\calP_2(\bbR^d)$ and let $\gamma=\mathcal N(0,I_m)$ have density $w$.
+Write $(G\law\gamma)(A)=\gamma(G^{-1}(A))$. Since the Gaussian probability space is atomless and standard, every $\mu\in\mathcal P_2(\mathbb R^d)$ admits a measurable representative $G_0\in L^2(\gamma;\mathbb R^d)$ such that $(G_0)_\#\gamma=\mu$ \cite[Lemma 3.22]{Kallenberg2002}. When $m=d$, Brenier's theorem further guarantees a representative given by the gradient of a convex function \cite{Brenier1991}.
 
+If $G_0$ maps to $\mu$, we call $G_0$ a representation of $\mu$. We consider three classes of representations.
+\begin{itemize}
+\item The full class of representatives is
+\begin{equation}\label{def:calF}
+ \calF[\mu]=\{G\in L^2(\gamma;\bbR^d):G\law\gamma=\mu\},
+\end{equation}
+\item For $G_0\in\calF[\mu]$ define the rearrangement orbit
+\begin{equation}\label{def:calO}
+ \calO[G_0]=\{G_0\circ T:T\in\calS\}.
+\end{equation}
+where
+\begin{align*}
+ \calS=\{T:\bbR^m\to\bbR^m\text{ measurable}:T\law\gamma=\gamma\}.
+\end{align*}
+Note that $T$ may not be invertible, so $\calS$ is a semigroup. 
+\item For dynamical representation, define
+\begin{equation}\label{def:calD}
+ \calD[G_0]=\{\mathcal T_t[G_0;b]: b\in\calB,\ 0\le t\le1\}.
+\end{equation}
+where the feasible set is
+\[
+ \calB=\{b\in C_c^\infty((0,1)\times\bbR^m;\bbR^m):
+          \nabla_x\cdot(w b)=0\}\,,
+\]
+and $\mathcal T_t[G_0;b]=G_0\circ(X_t^b)^{-1}$ with $X_t^b$ solving $\Dot X_t^b=b(t,X_t^b)$, and $X_0^b=\mathrm{Id}$, namely the characteristic solution of
+\[
+ \partial_t G+b\cdot\nabla G=0,\qquad G(0,\cdot)=G_0
+\]
+Define the set of dynamically generated transformations
+\[
+    \calS_{\rm dyn}
+    =\{(X_1^b)^{-1}:b\in\calB\}.
+\]
+By a smooth reparameterization of time, every intermediate flow map can be realized as a terminal flow map. Consequently,
+\begin{equation}\label{eqn:calD}
+    \calD[G_0]
+    =\{G_0\circ(X_1^b)^{-1}:b\in\calB\}
+    =\{G_0\circ T:T\in\calS_{\rm dyn}\}.
+\end{equation}
+\end{itemize}
+
+Section~\ref{sec:properties} develops the geometry of the fibers and the actions of rearrangements and flows. Section~\ref{sec:relation} uses these properties to prove
+\begin{equation}\label{eqn:inclusion}
+\calD[G_0]\subseteq\calO[G_0]\subseteq\calF[\mu]\,,
+\end{equation}
+Both inclusions can be strict. For $m\ge2$, taking strong $L^2(\gamma)$ closures gives
+\begin{equation}\label{eqn:closure}
+\overline{\calD[G_0]}=\overline{\calO[G_0]}=\calF[\mu]\,.
+\end{equation}
+
+Despite this common closure, the classes differ in Sobolev regularity (Section~\ref{sec:regularity}) and in the approximation properties of their neural parameterizations (Section~\ref{sec:nn}).
+
+\section{Basic properties of the three classes}\label{sec:properties}
+
+Throughout this section, $\|\cdot\|_2$ and $\langle\cdot,\cdot\rangle$
+denote the norm and inner product in $L^2(\gamma;\bbR^d)$.
+We identify maps that agree $\gamma$-almost everywhere.
+The pushforward operator associates each map with its output law:
+\[
+ \Pi:L^2(\gamma;\bbR^d)\longrightarrow
+ (\calP_2(\bbR^d),W_2),\qquad \Pi(G)=G\law\gamma.
+\]
+
+\begin{proposition}[Surjectivity and Lipschitz continuity of the pushforward operator]\label{prop:pushforward}
+The operator $\Pi$ is surjective. For every $G,H\in L^2(\gamma;\bbR^d)$,
+\[
+ W_2(\Pi(G),\Pi(H))\le \|G-H\|_2.
+\]
+\end{proposition}
+
+\begin{proof}
+The identity $\int |y|^2\,d\Pi(G)(y)=\|G\|_2^2$ shows that $\Pi$ is
+well defined. Surjectivity follows from the existence of a representative
+for each law, as established in the introduction.
+
+For any $G,H\in L^2(\gamma;\bbR^d)$, observe that
+\[
+    \pi=(G,H)\law\gamma
+\]
+is a coupling of $G\law\gamma$ and $H\law\gamma$.
+By the definition of the Wasserstein distance,
+\begin{align*}
+    W_2^2(\Pi(G),\Pi(H))
+    &\leq\int_{\bbR^d\times\bbR^d}
+    |x-y|^2\,d\pi(x,y)\\
+    &=\int_{\bbR^m}|G(z)-H(z)|^2\,d\gamma(z)=\|G-H\|_2^2.
+\end{align*}
+\end{proof}
+
+\subsection{Properties of \texorpdfstring{$\calF[\mu]$}{F[mu]}}\label{sec:properties_F}
+
+\begin{thm}[Strong closedness and partition into fibers]\label{thm:property_calF}
+For every $\mu\in\calP_2(\bbR^d)$, the fiber $\calF[\mu]$ is nonempty
+and closed in the strong $L^2(\gamma)$ topology. Moreover,
+\[
+ L^2(\gamma;\bbR^d)=\bigsqcup_{\mu\in\calP_2(\bbR^d)}\calF[\mu].
+\]
+\end{thm}
+\begin{proof}
+By Proposition~\ref{prop:pushforward}, $\Pi$ is surjective and continuous.
+Surjectivity gives nonemptiness. Since $\{\mu\}$ is closed in the metric
+space $(\calP_2(\bbR^d),W_2)$, its preimage
+$\calF[\mu]=\Pi^{-1}(\{\mu\})$ is closed. Each $G$ belongs to precisely
+one fiber, namely $\calF[\Pi(G)]$, proving the disjoint union.
+\end{proof}
+
+For the remainder of this subsection, identify vectors with constant
+maps and write
+\[
+ m_\mu=\int y\,d\mu(y),\qquad
+ \sigma_\mu^2=\int |y-m_\mu|^2\,d\mu(y)
+ =\operatorname{tr}(\operatorname{Cov}(\mu)).
+\]
+
+\begin{proposition}[Boundedness, fixed mean and fixed radius]\label{prop:sphere}
+The fiber lies on a sphere of radius $\sigma_\mu$ centered at $m_\mu$
+in the affine subspace of maps with mean $m_\mu$:
+\[
+ \calF[\mu]\subseteq
+ \left\{G:\int G\,d\gamma=m_\mu,\quad \|G-m_\mu\|_2=\sigma_\mu\right\}.
+\]
+In particular, if $\mu=\delta_c$, then $\calF[\mu]=\{c\}$.
+\end{proposition}
+\begin{proof}
+Apply $\int f(G)\,d\gamma=\int f\,d\mu$ to the coordinate functions
+and to $f(y)=|y-m_\mu|^2$. The fixed radius gives boundedness.
+For a point mass the radius is zero.
+\end{proof}
+
+\begin{lem}[Independent representatives of a common law]\label{lem:copies}
+Every fiber contains a sequence $(G_n)_{n\ge1}$ of independent
+representatives. For $n\ne k$,
+\[
+ \langle G_n-m_\mu,G_k-m_\mu\rangle=0,\qquad
+ \|G_n-G_k\|_2^2=2\sigma_\mu^2.
+\]
+\end{lem}
+\begin{proof}
+Let $\Phi$ be the standard normal distribution function. Apply
+\cite[Lemma~3.22]{Kallenberg2002} to the uniform variable $\Phi(z_1)$
+and the product law $\mu^{\otimes\mathbb N}$ on the standard Borel space
+$(\bbR^d)^{\mathbb N}$. Its coordinate maps are independent with law
+$\mu$. Independence gives orthogonality after centering. The distance
+formula follows from Proposition~\ref{prop:sphere} and Pythagoras' identity.
+\end{proof}
+
+\begin{proposition}[Nonconvexity of every non-Dirac fiber]\label{prop:nonconvex}
+If $\mu$ is not a point mass, $\calF[\mu]$ is nonconvex. In fact,
+for any distinct $G,H\in\calF[\mu]$ and $0<t<1$,
+$(1-t)G+tH\notin\calF[\mu]$.
+\end{proposition}
+\begin{proof}
+Since $\sigma_\mu>0$, Lemma~\ref{lem:copies} provides distinct members.
+For any such pair, Proposition~\ref{prop:sphere} gives
+\[
+ \|(1-t)G+tH-m_\mu\|_2^2
+ =\sigma_\mu^2-t(1-t)\|G-H\|_2^2.
+\]
+This is strictly less than $\sigma_\mu^2$, so the interpolant cannot
+belong to the fiber.
+\end{proof}
+
+\begin{proposition}[Failure of strong compactness]\label{prop:compact}
+For a non-Dirac law $\mu$, the fiber $\calF[\mu]$ is not compact
+in the strong $L^2(\gamma)$ topology.
+\end{proposition}
+\begin{proof}
+The sequence in Lemma~\ref{lem:copies} has pairwise distance
+$\sqrt{2}\,\sigma_\mu>0$, so no subsequence is Cauchy.
+\end{proof}
+
+\begin{proposition}[Failure of weak closedness]\label{prop:weak}
+For a non-Dirac law $\mu$, the fiber $\calF[\mu]$ is not weakly closed
+in $L^2(\gamma)$. Its weak closure contains the constant map $m_\mu$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{lem:copies} and Proposition~\ref{prop:sphere},
+$(G_n-m_\mu)/\sigma_\mu$ is an orthonormal sequence. Bessel's inequality
+gives $\langle G_n-m_\mu,H\rangle\to0$ for every $H\in L^2(\gamma;\bbR^d)$.
+Thus $G_n\rightharpoonup m_\mu$, whereas $\Pi(m_\mu)=\delta_{m_\mu}\ne\mu$.
+\end{proof}
+\begin{remark}
+    Note that weakly closedness and closedness are equivalent if a set if convex. In our case, the set is non-convex, and it is weakly closed but not closed.
+\end{remark}
+
+\subsection{Properties of \texorpdfstring{$\calO[G_0]$}{O[G0]}}\label{sec:properties_O}
+For $T\in\calS$, define the operator $C_T[G]=G\circ T$.
+
+\begin{proposition}[Preservation of laws and the isometry property]\label{prop:semi}
+For each $T\in\calS$, $C_T$ is a linear isometry on $L^2(\gamma;\bbR^d)$
+and $\Pi(C_T[G])=\Pi(G)$ for every $G$.
+\end{proposition}
+\begin{proof}
+Since $T\law\gamma=\gamma$, preimages of null sets are null, so
+$C_T$ is well defined on equivalence classes. Linearity is immediate and
+\[
+ \langle C_T[G],C_T[H]\rangle=\int(G\cdot H)\,d(T\law\gamma)
+ =\langle G,H\rangle,\qquad
+ \Pi(C_T[G])=G\law(T\law\gamma)=\Pi(G).
+\]
+\end{proof}
+
+\begin{proposition}[Semigroup structure and nesting of rearrangement orbits]\label{prop:nesting}
+The set $\calS$ is a semigroup with identity under composition, and
+\[
+ G_1\in\calO[G_0]\quad\Longrightarrow\quad
+ \calO[G_1]\subseteq\calO[G_0].
+\]
+\end{proposition}
+\begin{proof}
+If $T_1$ and $T_2$ belong to $\calS$, then $(T_1\circ T_2)\law\gamma=(T_1)\law((T_2)\law\gamma)=\gamma$, so $T_1\circ T_2\in \calS$. If $G_1=G_0\circ T_1$, then every
+$G_1\circ T_2=G_0\circ(T_1\circ T_2)$ belongs to $\calO[G_0]$.
+\end{proof}
+
+\begin{example}[Strict nesting of rearrangement orbits]\label{ex:fold}
+Take $d=m$ and $G_0=\mathrm{Id}$.
+On $(0,1)$ let $D(u)=2u\bmod 1$. Each half interval covers the unit
+interval with slope two, so $D$ preserves uniform measure. Conjugate
+$D$ by $\Phi$ on the first Gaussian coordinate and leave the others
+unchanged to obtain $T\in\calS$, defining values on null sets arbitrarily.
+Then $C_T$ is an isometry that is not onto. Indeed, in the uniform
+coordinate every function in its range agrees at $u$ and $u+1/2$
+for almost every $0<u<1/2$ and almost every remaining coordinate.
+The identity map fails this test in its first coordinate
+$z_1=\Phi^{-1}(u)$. Hence $T$ has no measurable left inverse modulo
+null sets. Proposition~\ref{prop:nesting} gives $\calO[T]\subseteq
+\calO[\mathrm{Id}]$. In fact,
+$\calO[T]\subsetneq\calO[\mathrm{Id}]$, since $\mathrm{Id}\in\calO[T]$
+would imply $T\circ S=\mathrm{Id}$ for some $S\in\calS$. This would
+force $S\circ T=\mathrm{Id}$ almost everywhere by evaluating at $S(Z)$
+with $Z\sim\gamma$ and using $S(Z)\sim\gamma$.
+\end{example}
+
+\begin{lem}[Continuity under composition]\label{lem:comp}
+Let $\lambda$ be a Borel probability measure on an open
+subset $E$ of a Euclidean space. Suppose that
+$T_n,T:E\to E$ are measurable maps satisfying
+\[
+    (T_n)\law\lambda=T\law\lambda=\lambda,
+    \qquad T_n\to T\quad\text{in measure with respect to }\lambda.
+\]
+Then, for every $G\in L^2(\lambda;\bbR^d)$,
+\[
+    G\circ T_n\longrightarrow G\circ T
+    \qquad\text{in }L^2(\lambda;\bbR^d).
+\]
+\end{lem}
+
+\begin{proof}
+Fix $G\in L^2(\lambda;\bbR^d)$ and $\varepsilon>0$.
+By the density of $C_c^\infty(E;\bbR^d)$ in
+$L^2(\lambda;\bbR^d)$, there exists
+$g\in C_c^\infty(E;\bbR^d)$ such that
+\[
+    \|G-g\|_{L^2(\lambda)}<\varepsilon.
+\]
+
+By the triangle inequality,
+\begin{align*}
+    \|G\circ T_n-G\circ T\|_{L^2(\lambda)}
+    &\leq \|(G-g)\circ T_n\|_{L^2(\lambda)}\\
+    &\quad+\|g\circ T_n-g\circ T\|_{L^2(\lambda)}+\|(g-G)\circ T\|_{L^2(\lambda)}.
+\end{align*}
+
+Observe that the isometry property established in
+Proposition~\ref{prop:semi} holds for any Borel probability
+measure $\lambda$. In particular, since both $T_n$ and $T$
+preserve $\lambda$, we have
+\begin{align*}
+    \|(G-g)\circ T_n\|_{L^2(\lambda)}
+    &=\|G-g\|_{L^2(\lambda)}<\varepsilon,\\
+    \|(g-G)\circ T\|_{L^2(\lambda)}
+    &=\|g-G\|_{L^2(\lambda)}<\varepsilon.
+\end{align*}
+Consequently,
+\[
+    \|G\circ T_n-G\circ T\|_{L^2(\lambda)}
+    \leq 2\varepsilon
+    +\|g\circ T_n-g\circ T\|_{L^2(\lambda)}.
+\]
+
+It remains to show that the last term converges to zero.
+Since $g$ is smooth and compactly supported, it is bounded
+and Lipschitz continuous. For any $\delta>0$, define
+\[
+    A_n^\delta=\{x\in E:|T_n(x)-T(x)|>\delta\}.
+\]
+We obtain
+\begin{align*}
+    &\|g\circ T_n-g\circ T\|_{L^2(\lambda)}^2\\
+    &\quad=
+    \int_{E\setminus A_n^\delta}
+    |g(T_n(x))-g(T(x))|^2\,d\lambda(x)+\int_{A_n^\delta}
+    |g(T_n(x))-g(T(x))|^2\,d\lambda(x)\\
+    &\quad\leq
+    \operatorname{Lip}(g)^2\delta^2
+    +4\|g\|_\infty^2\lambda(A_n^\delta).
+\end{align*}
+Since $T_n\to T$ in measure,
+$\lambda(A_n^\delta)\to0$ for every fixed $\delta>0$.
+Taking $n\to\infty$ and subsequently $\delta\to0$ yields
+\[
+    \lim_{n\to\infty}
+    \|g\circ T_n-g\circ T\|_{L^2(\lambda)}=0.
+\]
+
+Therefore,
+\[
+    \limsup_{n\to\infty}
+    \|G\circ T_n-G\circ T\|_{L^2(\lambda)}
+    \leq 2\varepsilon.
+\]
+Since $\varepsilon>0$ is arbitrary, the conclusion follows.
+\end{proof}
+
+\begin{remark}
+Although we are primarily interested in the Gaussian reference measure $\gamma$,  emma~\ref{lem:comp} holds for arbitrary Borel probability measures. In particular, taking $E=\bbR^m$ and $\lambda=\gamma$, we obtain, for any fixed $G_0\in\calF[\mu]$,
+\[
+    T_n,T\in\calS,\qquad
+    T_n\xrightarrow{\gamma\text{-measure}}T
+    \quad\Longrightarrow\quad
+    G_0\circ T_n\xrightarrow{L^2(\gamma)}G_0\circ T.
+\]
+\end{remark}
+
+
+The significance of this lemma lies in the fact that $G\in L^2(\gamma;\bbR^d)$ need not possess any spatial regularity. Nevertheless, the measure-preserving property of the rearrangements ensures continuity of the composition operator $T\mapsto G\circ T$. As suggested by the proof of the lemma, the convergence rate can be arbitrarily slow.
+
+\begin{proposition}
+\label{prop:slow_composition}
+Let $\gamma=\mathcal N(0,1)$. For any two positive,
+nonincreasing sequences $a_n\to 0$ and $b_n\to 0$,
+there exist a fixed $G\in L^2(\gamma)$ and a sequence
+$T_n\in\calS$ such that
+\[
+    \|T_n-\mathrm{Id}\|_{L^\infty(\gamma)}\leq a_n,
+    \qquad
+    \|G\circ T_n-G\|_{L^2(\gamma)}=b_n.
+\]
+\end{proposition}
+
+\begin{proof}
+Choose a strictly decreasing sequence $r_n\to 0$ such that
+$0<2r_n\leq a_n$. Define
+\[
+    T_n(x)=
+    \begin{cases}
+        -x, & |x|\leq r_n,\\
+        x,  & |x|>r_n.
+    \end{cases}
+\]
+By symmetry of the Gaussian distribution, $(T_n)\law\gamma =\gamma$, and hence $T_n\in\calS$. Moreover,
+\[
+    \|T_n-\mathrm{Id}\|_{L^\infty(\gamma)}
+    \leq 2r_n\leq a_n.
+\]
+
+We now construct a function $G$ whose composition with
+$T_n$ converges at the prescribed rate $b_n$.
+To this end, introduce the pairwise disjoint sets
+\[
+    A_k=\{x\in\bbR:r_{k+1}<|x|\leq r_k\},
+    \qquad k\geq 1,
+\]
+and define
+\[
+    G(x)=\sum_{k=1}^{\infty}
+    c_k\operatorname{sgn}(x)\mathbf{1}_{A_k}(x),
+    \qquad
+    c_k=\frac12
+    \sqrt{\frac{b_k^2-b_{k+1}^2}{\gamma(A_k)}}.
+\]
+Since $b_k$ is nonincreasing and $\gamma(A_k)>0$,
+the coefficients $c_k$ are well defined. Furthermore,
+by the disjointness of the sets $A_k$, we have
+\begin{align*}
+    \|G\|_{L^2(\gamma)}^2=\sum_{k=1}^{\infty}c_k^2\gamma(A_k)=\frac14\sum_{k=1}^{\infty}
+    (b_k^2-b_{k+1}^2)=\frac14 b_1^2<\infty.
+\end{align*}
+Thus $G\in L^2(\gamma)$.
+
+By construction, $G$ is odd. Consequently,
+\[
+    G(T_n(x))-G(x)=
+    \begin{cases}
+        -2G(x),& |x|\leq r_n,\\
+        0,& |x|>r_n.
+    \end{cases}
+\]
+It follows that
+\begin{align*}
+    \|G\circ T_n-G\|_{L^2(\gamma)}^2
+    &=4\int_{\{|x|\leq r_n\}}|G(x)|^2\,d\gamma(x)\\
+    &=4\sum_{k=n}^{\infty}c_k^2\gamma(A_k)\\
+    &=\sum_{k=n}^{\infty}(b_k^2-b_{k+1}^2)\\
+    &=b_n^2.
+\end{align*}
+This completes the proof.
+\end{proof}
+
+\begin{remark}
+Proposition~\ref{prop:slow_composition} shows that even
+arbitrarily fast uniform convergence of the rearrangements
+does not guarantee a prescribed rate of convergence
+under composition. For instance, taking
+\[
+    a_n=e^{-n^2},
+    \qquad
+    b_n=\frac{1}{\log(n+1)},
+\]
+we obtain
+\[
+    \|T_n-\mathrm{Id}\|_{L^\infty(\gamma)}
+    \leq e^{-n^2},
+    \qquad
+    \|G\circ T_n-G\|_{L^2(\gamma)}
+    =\frac{1}{\log(n+1)}.
+\]
+In particular, there exists $G\in L^2(\gamma)$ for which
+the composition operator
+\[
+    \calS\ni T\mapsto G\circ T\in L^2(\gamma)
+\]
+fails to be locally H\"older continuous at the identity
+with respect to the $L^\infty$ distance between
+rearrangements, for every exponent $\alpha>0$.
+This motivates the study of how additional regularity
+of $G$ affects the continuity of the composition operator.
+\end{remark}
+
+\subsection{Properties of \texorpdfstring{$\calD[G_0]$}{D[G0]}}\label{sec:properties_D}
+The transformations generating $\calD[G_0]$ are reversible. We first
+verify that both time directions preserve the Gaussian law.
+
+\begin{lem}[Invertibility, orientation and Gaussian invariance of the flow]\label{lem:flow}
+For $b\in\calB$ and $0\le t\le1$, the map $X_t^b$ and its inverse belong to $\calS$.
+\end{lem}
+\begin{proof}
+For simplicity, write $X_t=X_t^b$. Since $b\in C_c^\infty((0,1)\times\bbR^m;\bbR^m)$, classical ODE theory guarantees that $X_t$ is a smooth diffeomorphism, whose inverse is obtained by solving the characteristic equation backward in time. By Jacobi's formula,
+\[
+    \frac{d}{dt}\det DX_t(x)
+    =(\nabla\cdot b)(t,X_t(x))\det DX_t(x).
+\]
+Consequently, using $\nabla\cdot(wb)=0$, we obtain
+\begin{align*}
+    &\frac{d}{dt}
+    \left[w(X_t(x))\det DX_t(x)\right]\\
+    &\quad=
+    \left[\nabla w(X_t(x))\cdot b(t,X_t(x))
+    +w(X_t(x))(\nabla\cdot b)(t,X_t(x))\right]
+    \det DX_t(x)\\
+    &\quad=
+    \nabla\cdot(wb)(t,X_t(x))\det DX_t(x)=0.
+\end{align*}
+Since $X_0=\mathrm{Id}$, it follows that
+\begin{equation}\label{eq:weighted-jacobian}
+    w(X_t(x))\det DX_t(x)=w(x).
+\end{equation}
+In particular, $\det DX_t(x)>0$.
+
+By change of variables, for any bounded measurable
+function $\varphi$, we have
+\begin{align*}
+    \int_{\bbR^m}\varphi(X_t(x))\,d\gamma(x)
+    &=\int_{\bbR^m}\varphi(X_t(x))
+    w(X_t(x))\det DX_t(x)\,dx\\
+    &=\int_{\bbR^m}\varphi(y)\,d\gamma(y).
+\end{align*}
+Thus $(X_t)\law\gamma=\gamma$. Furthermore,
+\begin{align*}
+    (X_t^{-1})\law\gamma=(X_t^{-1})\law\big((X_t)\law\gamma\big)=(X_t^{-1}\circ X_t)\law\gamma=\mathrm{Id}\law\gamma=\gamma.
+\end{align*}
+\end{proof}
+\begin{proposition}[Group structure of the flow maps]
+\label{prop:group}
+The set $\calS_{\rm dyn}\subseteq\calS$ forms a group
+under composition.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:flow}, $\calS_{\rm dyn}\subseteq\calS$.
+It remains to verify the identity, closure under composition
+and closure under inversion.
+
+\paragraph{Identity.}
+Taking $b=0$, we have $X_1^b=\mathrm{Id}$ and hence
+$\mathrm{Id}\in\calS_{\rm dyn}$.
+
+\paragraph{Closure under inversion.} Inversion is natural by choosing $\widetilde b(t,x)=-b(1-t,x)$.
+
+\paragraph{Closure under composition.}
+Let $b,c\in\calB$ and denote their corresponding flow
+maps by $X_t^b$ and $X_t^c$, respectively.
+Define
+\[
+    s(t,x)=
+    \begin{cases}
+        2b(2t,x), & 0\leq t\leq \frac12,\\
+        2c(2t-1,x), & \frac12<t\leq 1.
+    \end{cases}
+\]
+Since $b$ and $c$ are compactly supported in time
+in $(0,1)$, the velocity field $s$ is smooth across
+$t=1/2$ and compactly supported in space and time.
+Furthermore, $\nabla\cdot(ws)=0$ follows directly
+from $\nabla\cdot(wb)=\nabla\cdot(wc)=0$.
+Thus $s\in\calB$.
+
+By definition of the flow map, we have
+\[
+    X_t^s=
+    \begin{cases}
+        X_{2t}^b,
+        &0\leq t\leq\frac12,\\
+        X_{2t-1}^c\circ X_1^b,
+        &\frac12<t\leq1.
+    \end{cases}
+\]
+So $\frac{d}{dt}X_t^s=s(t,X_t^s)$ with $X_0^s=\mathrm{Id}$ and that  $X_1^s=X_1^c\circ X_1^b$. Consequently,
+\[
+    (X_1^b)^{-1}\circ(X_1^c)^{-1}
+    =(X_1^s)^{-1}\in\calS_{\rm dyn}.
+\]
+This proves closure under composition.
+
+Combining the composition closure, inversion closure, and the fact the identity belongs to the set, we complete the proof justifying the set is a group.
+\end{proof}
+
+\begin{proposition}[Reversibility and equality of dynamic orbits]\label{prop:reverse}
+If $G_1\in\calD[G_0]$, then $\calD[G_1]=\calD[G_0]$.
+\end{proposition}
+\begin{proof}
+Write $G_1=G_0\circ T$ with $T\in\calS_{\rm dyn}$. By
+Proposition~\ref{prop:group}, $T\calS_{\rm dyn}=\calS_{\rm dyn}$,
+so the maps $G_1\circ S=G_0\circ(T\circ S)$ exhaust $\calD[G_0]$
+as $S$ varies over the group.
+\end{proof}
+
+\begin{proposition}[Path connectedness of dynamic orbits]\label{prop:path}
+Every $\calD[G_0]$ is path connected in the strong $L^2(\gamma)$ topology.
+\end{proposition}
+\begin{proof}
+For each $b\in\calB$, $(X_t^b)^{-1}$ varies continuously in $t$ at
+every spatial point, hence continuously in measure, and preserves
+$\gamma$ by Lemma~\ref{lem:flow}. Lemma~\ref{lem:comp} makes
+$t\mapsto G_0\circ(X_t^b)^{-1}$ continuous in $L^2(\gamma)$.
+Each member is joined to $G_0$, so any two members can be joined.
+\end{proof}
+
+\section{Relation between the three sets}\label{sec:relation}
+The diagram summarizes \eqref{eqn:inclusion} and \eqref{eqn:closure}.
+
+\begin{center}
+\begin{tikzpicture}[draw=ink]
+\filldraw[fill=ink!5] (0,0) ellipse (3.1 and 1.65);
+\filldraw[fill=ink!12] (-.5,0) ellipse (2.25 and 1.25);
+\filldraw[fill=ink!22] (-1,0) ellipse (1.3 and .8);
+\node at (-1,0) {$\calD[G_0]$};
+\node at (1,0) {$\calO[G_0]$};
+\node at (2.35,0) {$\calF[\mu]$};
+\draw[->,thick] (3.4,0)--node[above]{$L^2$}node[below]{$m\ge2$}(5,0);
+\filldraw[fill=ink!10] (7.3,0) ellipse (2 and 1.65);
+\node at (7.3,0) {$\overline{\calD}=\overline{\calO}=\calF[\mu]$};
+\end{tikzpicture}
+\end{center}
+
+The inclusions may be strict. Taking closures, however, removes both gaps. This means, for any $G\in\calF[\mu]$
+\[
+\exists T_n\,,\quad\text{s.t.}\quad \lim\|G_0\circ T_n-G\|_{L_2(\gamma)}=0\,,
+\]
+and that
+\[
+\exists b_n\,,\quad\text{s.t.}\quad \lim\|G_0\circ \left(X^{b_n}_1\right)^{-1}-G\|_{L_2(\gamma)}=0\,,
+\]
+The next two subsections provide theoretical justification.
+\subsection{Inclusion}
+The next two results prove \eqref{eqn:inclusion}.
+\begin{thm}\label{th:do}
+For any $G_0\in\calF[\mu]$, we have
+\[
+    \calD[G_0]\subseteq\calO[G_0].
+\]
+\end{thm}
+
+\begin{proof}
+Write $G=G_0\circ(X_t^b)^{-1}$ with $b\in\calB$.
+By Lemma~\ref{lem:flow}, $(X_t^b)^{-1}\in\calS$.
+Hence $G\in\calO[G_0]$.
+\end{proof}
+
+The inclusion sometimes can be strict. We show it using the following example.
+\begin{example}[Strict inclusion of $\calD$ in $\calO$]
+\label{ex:reflection}
+Let $m=d$, $\mu=\gamma$ and $G_0=\mathrm{Id}$.
+Consider the reflection map
+\[
+    R(x)=(-x_1,x_2,\ldots,x_m).
+\]
+By symmetry of the standard Gaussian distribution,
+$R\law\gamma=\gamma$. Hence
+$R\in\calS$ and consequently $R\in\calO[G_0]$.
+
+On the other hand, by~\eqref{eq:weighted-jacobian},
+every $G\in\calD[G_0]$ satisfies
+\[
+    \det DG(x)
+    =\det D(X_t^b)^{-1}(x)
+    =\frac{1}{\det DX_t^b((X_t^b)^{-1}(x))}
+    >0.
+\]
+However, $\det DR(x)=-1$ for every $x\in\bbR^m$. Since both $R$ and $(X_t^b)^{-1}$ are continuous, equality $\gamma$-almost everywhere would imply equality everywhere, leading to a contradiction. Therefore,
+\[
+    \calD[\mathrm{Id}]
+    \subsetneq\calO[\mathrm{Id}].
+\]
+\end{example}
+
+
+\begin{thm}\label{th:of}
+For any $G_0\in\calF[\mu]$, we have
+\[
+    \calO[G_0]\subseteq\calF[\mu].
+\]
+Furthermore, if $G_0$ is invertible modulo null sets
+with a measurable inverse, then $\calO[G_0]=\calF[\mu]$.
+\end{thm}
+
+\begin{proof}
+By Proposition~\ref{prop:semi}, every $G=G_0\circ T$ with $T\in\calS$
+belongs to $L^2(\gamma)$ and satisfies $\Pi(G)=\Pi(G_0)=\mu$.
+This proves $\calO[G_0]\subseteq\calF[\mu]$.
+
+We next prove the reverse inclusion under the
+additional assumption that $G_0$ is invertible modulo
+null sets. Let $H:\bbR^d\to\bbR^m$ be its measurable
+inverse, namely,
+\[
+    H\circ G_0=\mathrm{Id}
+    \quad\gamma\text{-a.e.},
+    \qquad
+    G_0\circ H=\mathrm{Id}
+    \quad\mu\text{-a.e.}
+\]
+It follows that
+\begin{align*}
+    H\law\mu=H\law\big((G_0)\law\gamma\big)=(H\circ G_0)\law\gamma=\mathrm{Id}\law\gamma=\gamma.
+\end{align*}
+
+For any $G\in\calF[\mu]$, define
+\[
+    T=H\circ G.
+\]
+Then
+\begin{align*}
+    T\law\gamma=(H\circ G)\law\gamma=H\law(G\law\gamma)=H\law\mu=\gamma.
+\end{align*}
+Therefore $T\in\calS$. Furthermore, since
+$G\law\gamma=\mu$, we have
+\[
+    G_0\circ T
+    =G_0\circ H\circ G
+    =G\qquad\gamma\text{-a.e.}
+\]
+Thus $G\in\calO[G_0]$, proving that
+$\calF[\mu]\subseteq\calO[G_0]$.
+\end{proof}
+
+\begin{example}[Strict inclusion of $\calO$ in $\calF$]
+\label{ex:noninvertible}
+Let $m=d\geq 2$ and write
+$z=(z_1,z')\in\bbR\times\bbR^{m-1}$.
+Consider the noninvertible map
+\[
+    G_0(z)=(z_1^2,z').
+\]
+Clearly,
+\[
+    \mu=(G_0)\law\gamma
+    =\chi_1^2\otimes\mathcal N(0,I_{m-1}),
+\]
+where $\chi_1^2$ denotes the chi-squared distribution
+with one degree of freedom.
+
+Let $\Phi$ and $F$ denote the cumulative distribution
+functions of the standard Gaussian distribution and
+$\chi_1^2$, respectively. Define
+\[
+    G(z)=\big(F^{-1}(\Phi(z_1)),z'\big).
+\]
+Since $\Phi(Z_1)$ is uniformly distributed on $(0,1)$
+when $Z_1\sim\mathcal N(0,1)$, the inverse transform
+sampling formula gives
+\[
+    F^{-1}(\Phi(Z_1))\sim\chi_1^2.
+\]
+Furthermore, $Z_1$ and $Z'$ are independent for
+$Z=(Z_1,Z')\sim\gamma$. Consequently,
+\[
+    G\law\gamma
+    =\chi_1^2\otimes\mathcal N(0,I_{m-1})
+    =\mu,
+\]
+and hence $G\in\calF[\mu]$.
+
+We now show that $G\notin\calO[G_0]$.
+Suppose, by contradiction, that there exists
+$T\in\calS$ such that
+\[
+    G=G_0\circ T\qquad\gamma\text{-a.e.}
+\]
+Let $Z\sim\gamma$ and define
+$Y=(Y_1,Y')=T(Z)$. Since $T\in\calS$, we have
+$Y\sim\gamma$. By assumption,
+\[
+    G(Z)=G_0(Y)=(Y_1^2,Y')
+    \qquad\text{a.s.}
+\]
+
+Observe that $F^{-1}\circ\Phi$ is strictly increasing
+and therefore invertible. It follows that
+\[
+    Z=G^{-1}(Y_1^2,Y')
+    \qquad\text{a.s.}
+\]
+Consequently,
+\[
+    Y=T(Z)=T\circ G^{-1}(Y_1^2,Y')
+    \qquad\text{a.s.}
+\]
+In particular, the event
+\[
+    A=\{Y_1>0\}
+\]
+is measurable with respect to
+$\sigma(Y_1^2,Y')$ modulo null sets.
+
+On the other hand, since $Y\sim\gamma$, Gaussian
+symmetry implies that the sign of $Y_1$ is independent
+of $Y_1^2$. Moreover, $Y_1$ is independent of $Y'$.
+Thus $A$ is independent of $\sigma(Y_1^2,Y')$.
+
+It follows that $A$ is independent of itself, yielding
+\[
+    \mathbb P(A)
+    =\mathbb P(A\cap A)
+    =\mathbb P(A)^2,
+\]
+which contradicts $\mathbb P(A)=1/2$.
+
+Therefore $G\in\calF[\mu]\setminus\calO[G_0]$, and
+we conclude that
+\[
+    \calO[G_0]\subsetneq\calF[\mu].
+\]
+\end{example}
+
+
+
+\paragraph{Remark.}
+Invertibility of $G_0$ is a sufficient but unnecessary
+condition for $\calO[G_0]=\calF[\mu]$. For instance,
+if $\mu=\delta_c$, then $G_0\equiv c$ is noninvertible,
+yet
+\[
+    \calO[G_0]=\calF[\mu]=\{G_0\}
+\]
+modulo $\gamma$-null sets.
+\subsection{Closure}
+We prove \eqref{eqn:closure} in two steps.
+\begin{thm}\label{th:orbit}
+For every $m\ge1$, $\cl{\calO[G_0]}=\calF[\mu]$. The equality persists if only a.e. invertible rearrangements are used.
+\end{thm}
+\begin{proof}
+Theorems~\ref{th:of} and~\ref{thm:property_calF} imply
+$\overline{\calO[G_0]}\subseteq\calF[\mu]$. We prove the reverse inclusion.
+
+Fix $G\in\calF[\mu]$ and $\varepsilon>0$. Partition $\bbR^d$ into countably
+many half-open cubes $C_i$ of diameter $\varepsilon/2$. Set
+\[
+ A_i=G^{-1}(C_i),\qquad B_i=G_0^{-1}(C_i).
+\]
+Then $\gamma(A_i)=\mu(C_i)=\gamma(B_i)$. For each positive mass pair,
+the normalized restrictions are atomless standard probability spaces.
+By the measure-space isomorphism theorem each is isomorphic modulo null
+sets to the uniform unit interval. Composing the two identifications
+gives an a.e. invertible $T_i:A_i\to B_i$ carrying the first restriction
+to the second. Glue these maps on the $A_i$, ignoring the null pieces.
+The resulting $T$ preserves $\gamma$ and is invertible modulo null sets.
+
+For a.e. $z\in A_i$, both $G(z)$ and $G_0(T(z))$ lie in $C_i$. Hence
+\[
+ \|G-G_0\circ T\|_{L^2(\gamma)}
+ \le\|G-G_0\circ T\|_{L^\infty(\gamma)}\le\varepsilon/2.
+\]
+This proves density even for unbounded generators.
+\end{proof}
+\begin{thm}\label{th:dyn}
+For $m\ge2$ and every $G_0\in\calF[\mu]$,
+\[
+ \boxed{\cl{\calD[G_0]}=\cl{\calO[G_0]}=\calF[\mu].}
+\]
+For $m=1$, $\calD[G_0]=\{G_0\}$.
+\end{thm}
+\begin{proof}
+In dimension one, $\partial_x(wb)=0$ and compact support force $b=0$.
+For $m\ge2$, Theorems~\ref{th:do}--\ref{th:orbit} reduce the proof to approximating
+$G_0\circ T$ for fixed $T\in\calS$.
+
+\emph{Pass to the cube.} The coordinatewise Gaussian CDF
+$\Psi(x)=(\Phi(x_1),\ldots,\Phi(x_m))$ carries $\gamma$ to Lebesgue
+measure on $Q=(0,1)^m$. Set $S=\Psi\circ T\circ\Psi^{-1}$ and
+$f=G_0\circ\Psi^{-1}$. Then $S$ preserves volume and $f\in L^2(Q)$.
+By Brenier--Gangbo, Corollary 1.5~\cite{Brenier2003} there exist smooth volume-preserving
+diffeomorphisms $P_n$ of $Q$, equal to the identity near the boundary,
+with $P_n\to S$ in $L^2(Q)$.
+
+\emph{Produce flow endpoints.} Fix $P=P_n$, extend it by the identity
+and let $c$ be the center of $Q$. For $0<r\le1$ put
+\[
+ P_r^*(x)=c+r\big[P(c+(x-c)/r)-c\big].
+\]
+Each map preserves volume by conjugation with a dilation. Its support
+relative to the identity lies in a common compact subcube of $Q$, and
+$\|P_r^*-\mathrm{Id}\|_\infty\le r\|P-\mathrm{Id}\|_\infty$.
+Choose smooth $r(t)$ equal to $\delta>0$ near zero and $1$ near one,
+increasing between them. The path $Y_t=P_{r(t)}^*\circ(P_\delta^*)^{-1}$
+starts at the identity and ends uniformly close to $P$ as $\delta\downarrow0$.
+The inverse path $X_t=\Psi^{-1}\circ Y_t^{-1}\circ\Psi$ preserves $\gamma$.
+Its velocity $b_t=\dot X_t\circ X_t^{-1}$ is smooth and compactly supported
+in space and time. Differentiating $\int h(X_t)\,d\gamma=\int h\,d\gamma$
+for test functions $h$ gives $\nabla\cdot(wb_t)=0$. Thus $b\in\calB$.
+Choosing $\delta$ separately for each $n$ yields endpoints $U_n=Y_1$
+with $\|U_n-P_n\|_\infty<1/n$.
+
+\emph{Pass to the generator.} Since $U_n\to S$ in $L^2(Q)$ and all
+maps preserve the uniform law on $Q$, Lemma~\ref{lem:comp} yields
+$f\circ U_n\to f\circ S$ in $L^2(Q)$.
+Composing with $\Psi$ gives the claimed convergence of transported data.
+\end{proof}
+\noindent\textbf{Limit of the result.} Strong $H^1$ density fails for
+the reflection in Example~\ref{ex:reflection}. A subsequence of strongly convergent
+gradients would converge a.e., forcing a nonnegative limiting determinant.
+
+\begin{cor}[Partition into dense orbits]\label{cor:orbits}
+For $m\ge2$, each fiber is a disjoint union of path-connected dynamic
+orbits, each dense in that fiber.
+\end{cor}
+\begin{proof}
+Every representative belongs to its own orbit. By
+Proposition~\ref{prop:reverse}, two orbits sharing a member both equal
+the orbit of that member. Proposition~\ref{prop:path} gives path connectedness.
+Theorem~\ref{th:dyn} gives density.
+\end{proof}
+
+\section{Sobolev regularity of the three classes}\label{sec:regularity}
+For integers $k\ge0$, $H^k(\gamma)$ consists of maps whose weak derivatives
+through order $k$ belong to $L^2(\gamma)$ componentwise. For
+$0<\theta<1$ we use real interpolation
+\[
+ H^{k+\theta}(\gamma)=(H^k(\gamma),H^{k+1}(\gamma))_{\theta,2}.
+\]
+For a generator $G$ and a nonempty class $\mathcal C$ define
+\[
+ s(G)=\sup\{r\ge0:G\in H^r(\gamma)\},\qquad
+ s_{\rm best}(\mathcal C)=\sup_{G\in\mathcal C}s(G),\qquad
+ s_{\rm worst}(\mathcal C)=\inf_{G\in\mathcal C}s(G).
+\]
+The index may be infinite. We now try to characterize $s_{\rm best}$ and $s_{\rm worst}$ for all three sets $\calF$, $\calO$ and $\calD$.
+
+\subsection{Regularity of rearrangements and representatives}
+\begin{thm}\label{th:rough}
+If $\mu$ is not a point mass, then
+\[
+ s_{\rm worst}(\calF[\mu])=s_{\rm worst}(\calO[G_0])=0,\qquad
+ s(G_0)\le s_{\rm best}(\calO[G_0])\le s_{\rm best}(\calF[\mu]).
+\]
+If $G_0$ is invertible modulo null sets the two best orders coincide.
+\end{thm}
+\begin{proof}
+The best-order bounds follow from inclusion and the identity
+rearrangement, and the equality follows from Theorem~\ref{th:of}.
+For the worst orders choose two disjoint balls in the target with
+positive masses and distance $\delta>0$ between them. Let $E_+,E_-$
+be their preimages under $G_0$.
+
+Inside $(-1,1)^m$ take disjoint slabs
+$I_n\times(-1,1)^{m-1}$ of widths $a_n=c2^{-n}$, $n\ge1$.
+Choose $c$ so small that their total Gaussian mass is below both
+$\gamma(E_+)$ and $\gamma(E_-)$. Divide each slab along the first
+coordinate into $2^{n^2}$ equal strips of width $h_n=a_n2^{-n^2}$.
+Label these alternately $+$ and $-$. By atomlessness choose subsets
+of $E_\pm$ of masses equal to the total corresponding strip masses.
+Map each union of like-labelled strips to its chosen subset and the
+complement to the remaining space by the measure-space isomorphisms
+used in Theorem~\ref{th:orbit}. This gives a single $T\in\calS$.
+
+Write $H=G_0\circ T$. Translation by $h_ne_1$ changes labels throughout
+the $n$th slab except on the last strip. Consequently
+\[
+ \|H(\cdot+h_ne_1)-H\|_{L^2((-1,1)^m,dx)}
+ \ge \delta(2^{m-1}a_n/2)^{1/2}.
+\]
+If $H\in H^r(\gamma)$ for $0<r<1$, the left side is at most
+$C h_n^r\|H\|_{H^r(\gamma)}$. Indeed the difference operator is
+bounded from $L^2(\gamma)$ to local $L^2(dx)$ uniformly for shifts
+below one, since $w$ is bounded below on the enlarged cube.
+Its $H^1(\gamma)$ bound is $O(h_n)$ by integration along segments.
+Interpolation gives the claimed estimate. But
+$a_n^{1/2}/h_n^r\to\infty$ for every $r>0$. Thus $s(H)=0$.
+\end{proof}
+For a point mass all representatives are the same constant a.e.,
+so all orders are infinite. For $G_0=\mathrm{Id}$, the dynamic orbit
+has only infinite orders by Theorem~\ref{th:reg}, whereas the larger classes
+contain the order-zero representative constructed above.
+
+\subsection{Regularity along the dynamic orbit}
+
+\begin{thm}[Invariance under smooth transport]\label{th:reg}
+For every $G\in\calD[G_0]$ and every finite $r\ge0$,
+\[
+ G\in H^r(\gamma)\quad\Longleftrightarrow\quad G_0\in H^r(\gamma).
+\]
+In particular,
+\[
+ \boxed{s_{\rm best}(\calD[G_0])=s_{\rm worst}(\calD[G_0])=s(G_0).}
+\]
+\end{thm}
+\begin{proof}
+Write $G=G_0\circ T$ with $T=(X_t^b)^{-1}$. Both $T$ and $T^{-1}$
+preserve $\gamma$ and are smooth diffeomorphisms equal to the identity
+outside a compact set. All their derivatives of positive order are bounded.
+Proposition~\ref{prop:semi} gives the $L^2(\gamma)$ isometry. At first order,
+\[
+ D(G_0\circ T)=(DG_0\circ T)DT,\qquad
+ \|D(G_0\circ T)\|_{L^2(\gamma)}
+ \le \|DT\|_\infty\|DG_0\|_{L^2(\gamma)}.
+\]
+At order $j\ge1$ the chain rule bounds the derivative pointwise by
+$C_{j,T}\sum_{\ell=1}^j |D^\ell G_0|\circ T$.
+Integrating gives boundedness of composition on each $H^k(\gamma)$,
+first for smooth data and then by density (cut off and mollify locally).
+Interpolation gives boundedness for fractional orders. Applying the
+same argument to $T^{-1}$ yields
+\[
+ C_{r,T}^{-1}\|G_0\|_{H^r(\gamma)}
+ \le \|G\|_{H^r(\gamma)}\le C_{r,T}\|G_0\|_{H^r(\gamma)} .
+\]
+Thus all members have exactly the same set of admissible orders.
+\end{proof}
+The constants depend on the flow. For $m\ge2$, Theorem~\ref{th:dyn} gives
+$\cl{\calD[G_0]}=\calF[\mu]$. This density concerns only $L^2$ convergence
+and imposes no uniform bounds on higher derivatives along an approximating sequence.
+
+\begin{cor}[Density of regular representatives]
+Suppose $m\ge2$ and $\calF[\mu]$ contains a representative $G_0\in H^s(\gamma)$
+for some $s>0$. Then
+\[
+ \cl{\calF[\mu]\cap H^s(\gamma)}=\calF[\mu].
+\]
+\end{cor}
+\begin{proof}
+By Theorem~\ref{th:reg},
+$\calD[G_0]\subseteq\calF[\mu]\cap H^s(\gamma)\subseteq\calF[\mu]$.
+Take closures and apply Theorem~\ref{th:dyn}.
+\end{proof}
+\section{Neural network representations}\label{sec:nn}
+Write $L^2=L^2(\gamma;\bbR^d)$ and let $\NN$ consist of finite ReLU
+networks of arbitrary size. Write $U_b=(X_1^b)^{-1}$. Define
+\[
+\begin{aligned}
+\fn[\mu]&=\{G_\theta\in\NN:(G_\theta)\law\gamma=\mu\}=\NN\cap\calF[\mu],\\
+\on[G_0]&=\{G_0\circ T_\theta:T_\theta\in\NN\cap\calS\},\\
+\dn[G_0]&=\{G_0\circ U_{b_\theta}: b_\theta\in\calB_{\rm NN}\}.
+\end{aligned}
+\]
+The first two classes parameterize $G$ and $T$ by ReLU networks.
+The third uses the smooth velocity architecture in Section~\ref{sec:vel}
+and exact flows. Proposition~\ref{prop:group} justifies using endpoints
+to describe $\calD[G_0]$. All closures in this section are in $L^2$.
+
+
+
+
+
+\subsection{Direct neural generators}
+
+\begin{thm}[Direct approximation]\label{th:direct}
+For any fixed $\mu\in\mathcal P_2(\bbR^d)$,
+\[
+ \overline{\NN\cap\calF[\mu]}
+ \ \subseteq\ \overline{\NN}\cap\calF[\mu]
+ =\calF[\mu] \subsetneq\overline{\bigcup_\nu\fn[\nu]} =\overline{\NN}=L^2=\bigsqcup_\nu\calF[\nu].
+\]
+The first inclusion can be strict, and $\nu$ ranges over all $\mathcal P_2(\bbR^d)$.
+\end{thm}
+\begin{proof}
+\emph{Varying the law.}
+Finite ReLU networks grow at most linearly, so intersecting the partition
+in Theorem~\ref{thm:property_calF} with $\NN$ gives
+$\bigcup_\nu\fn[\nu]=\NN$. To prove density, first
+approximate a given map by a continuous compactly supported $g$.
+For each scalar component, interpolate its samples on a uniform
+one-dimensional grid in each coordinate using products of linear hat
+functions. Only finitely many coefficients are nonzero. The hats form
+a partition of unity and contributing vertices are within one cell
+diameter, so uniform continuity gives uniform convergence as the mesh
+shrinks. Each hat is a finite linear combination of shifted ReLUs.
+Products on $[0,1]$ can be approximated uniformly using
+$4uv=(u+v)^2-(u-v)^2$ and piecewise linear interpolation of the square
+on $[-2,2]$. Clip each intermediate product to $[0,1]$ with ReLUs,
+so errors add over finitely many factors. Thus the finite interpolant
+admits uniform ReLU approximation, which implies $L^2(\gamma)$ density.
+
+
+\emph{Fixing the law of the limit.}
+Since $\overline{\NN}=L^2$, intersecting with $\calF[\mu]$ gives
+$\overline{\NN}\cap\calF[\mu]=\calF[\mu]$. In particular, every
+$G\in\calF[\mu]$ is a limit of networks $G_n$ whose laws
+$\nu_n=(G_n)\law\gamma$ satisfy
+\[
+ W_2(\nu_n,\mu)\le\|G_n-G\|_{L^2}\longrightarrow0
+\]
+by Proposition~\ref{prop:pushforward}. The reverse inclusion from the
+closed union to one fixed fiber fails. Choose $c\in\bbR^d$ with
+$\delta_c\ne\mu$. The constant network $G\equiv c$ belongs to
+$\fn[\delta_c]$ and lies outside $\calF[\mu]$.
+
+
+\emph{Fixing the law of every approximant.}
+Since $\fn[\mu]\subseteq\calF[\mu]$, closedness in
+Theorem~\ref{thm:property_calF} gives $\overline{\fn[\mu]}\subseteq\calF[\mu]$.
+
+For the uniform law, $\Phi(x_1)$ is a representative. Suppose a finite
+ReLU network $G$ also realizes this law. By continuity and full Gaussian
+support, $0\le G(x)\le1$ everywhere. The network is affine on each
+of finitely many polyhedral cells, obtained by subdividing at activation
+thresholds. Choose a ray $tv$ whose direction is parallel to none of
+the finitely many bounding hyperplanes. Beyond the last intersection
+the ray lies inside one cell. In fact a whole open cone of directions
+near $v$ stays in that cell for all sufficiently large $t$, since the
+leading coefficients in all the defining inequalities retain their
+strict signs.
+
+On that cone $G(tu)=t\,a\cdot u+c$. Boundedness forces $a\cdot u=0$
+for every direction in the cone, hence $a=0$. The cell has positive
+Gaussian mass, so the output has an atom at $c$, a contradiction.
+\end{proof}
+
+\begin{example}
+{One target, two approximation questions.}
+Take $m=d=1$, $\mu=\operatorname{Unif}[0,1]$ and $G=\Phi$.
+Let $G_n$ interpolate $\Phi$ linearly at $k/n$ for
+$-n^2\le k\le n^2$, extended constantly beyond $[-n,n]$.
+Each $G_n$ is a finite ReLU network since each change of slope is
+a multiple of a shifted ReLU. The mesh tends to zero and the expanding
+intervals cover $\bbR$, so $G_n\to\Phi$ pointwise and in $L^2(\gamma)$
+by bounded convergence. Both constant tails produce atoms of positive
+mass. Hence every $\nu_n=(G_n)\law\gamma$ differs from $\mu$, even
+though $W_2(\nu_n,\mu)\to0$. The preceding proof excludes every
+alternative exact-law ReLU sequence as well. Thus
+\[
+ \overline{\NN\cap\calF[\mu]}=\varnothing
+ \quad\text{while}\quad
+ \Phi\in\overline{\NN}\cap\calF[\mu]=\calF[\mu].
+\]
+\end{example}
+
+\subsection{Neural rearrangements}
+\begin{thm}[Gaussian rigidity and orbit closure]\label{th:rigid}
+For every $m\ge1$,
+\[
+\begin{aligned}
+ \NN\cap\calS&=\{x\mapsto Qx:Q\in O(m)\},\\
+ \overline{\on[G_0]}&=\on[G_0]=\{G_0\circ Q:Q\in O(m)\}.
+\end{aligned}
+\]
+\end{thm}
+\begin{proof}
+A finite ReLU map $T$ is continuous and affine on finitely many
+polyhedral cells, by successively subdividing at activation thresholds.
+On every full-dimensional cell write $T(x)=A_ix+c_i$.
+Each $A_i$ is nonsingular, since a singular piece sends positive mass
+to a Gaussian-null affine subspace.
+
+Away from the images of cell boundaries there are open regions with
+a fixed set $I$ of inverse branches. Change of variables gives
+\[
+ \sum_{i\in I}|\det A_i|^{-1}w(A_i^{-1}(y-c_i))=w(y).
+\]
+The two sides are analytic, so equality a.e. on such an open region
+implies equality everywhere on $\bbR^m$. Each summand integrates to one,
+hence $|I|=1$. Comparing the mean and covariance of the remaining
+Gaussian with those of $\gamma$ gives $c_i=0$ and $A_iA_i^\top=I_m$.
+Every full-dimensional cell contributes on some open region.
+
+Adjacent pieces agree on their common facet. If distinct, their
+relative orthogonal map fixes the span of the facet pointwise and
+must be reflection in a hyperplane containing it. The two half-balls
+near an interior facet point would then map onto the same half-ball,
+contradicting uniqueness of the branch. Any two cell interiors can be
+joined by a polygonal path avoiding faces of codimension at least two,
+so the pieces agree globally. Conversely every orthogonal map preserves
+$\gamma$ and is represented using $x=x_+-(-x)_+$.
+
+If $Q_n\to Q$ in $O(m)$, then $Q_nx\to Qx$ pointwise. Lemma~\ref{lem:comp}
+gives $G_0\circ Q_n\to G_0\circ Q$ in $L^2(\gamma)$.
+The continuous image of the compact group $O(m)$ is compact and hence closed.
+\end{proof}
+
+\begin{example}
+    A shared counterexample with nonempty classes. Take $m=d=2$, $\mu=\gamma$ and $G_0=\mathrm{Id}$. In this case we can identify both neural classes directly with
+$\NN\cap\calS$. Theorem~\ref{th:rigid} yields
+\[
+ \overline{\fn[\gamma]}=\overline{\on[\mathrm{Id}]}
+ =\{x\mapsto Qx:Q\in O(2)\}\subsetneq\calF[\gamma].
+\]
+Indeed $H(x)=R_{|x|^2}x$, with $R_\alpha$ rotation by angle $\alpha$,
+preserves the radius and translates the conditionally uniform angle.
+It is nonlinear even along a ray, so continuity excludes equality a.e.
+with a linear map.
+
+Since $\calO[\mathrm{Id}]=\calF[\gamma]$ by Theorem~\ref{th:of}, this proves
+strictness relative to the full orbit as well as to the fiber.
+
+\end{example}
+
+\subsection{Neural dynamics}\label{sec:vel}
+Put $z=(t,x)$ and let $\eta(z)=c\exp(-1/(1-|z|^2))$ for $|z|<1$
+and zero elsewhere, with $\int\eta=1$. Set $\eta_h(z)=h^{-(m+1)}\eta(z/h)$.
+A radial basis network with skew matrix coefficients defines a potential
+\[
+ A_\theta(z)=\sum_{\ell=1}^N C_\ell\eta_{h_\ell}(z-z_\ell),
+ \qquad C_\ell^\top=-C_\ell .
+\]
+Allow arbitrary finite $N$, positive scales and closed basis balls contained
+in $(0,1)\times\bbR^m$. Define $\calB_{\rm NN}$ as all velocities of the form
+\[
+ (b_\theta)_i=w^{-1}\sum_{j=1}^m\partial_{x_j}(A_\theta)_{ij}.
+\]
+Skew symmetry and commuting mixed derivatives give
+$\nabla_x\cdot(wb_\theta)=\sum_{i,j}\partial_{x_i}\partial_{x_j}(A_\theta)_{ij}=0$.
+Thus $\calB_{\rm NN}\subseteq\calB$. The next lemma approximates velocities.
+Theorem~\ref{th:nd} transfers convergence to transported generators.
+\begin{lem}[Velocity density]\label{th:density}
+Every $b\in\calB$ admits $b_n\in\calB_{\rm NN}$ converging uniformly with
+its first spatial derivatives on $[0,1]\times\bbR^m$.
+\end{lem}
+\begin{proof}
+\emph{Construct a compactly supported potential.}
+Put $v=wb$. We show by induction on $m$ that any smooth compactly
+supported spatially divergence-free $v$ equals the row divergence of a
+smooth compactly supported skew matrix $A$. Time is a parameter.
+For $m=1$ the field vanishes. Write $x=(x',s)$, $s=x_m$, and define
+\[
+ u_i(t,x')=\int_{\bbR}v_i(t,x',s)\,ds,\qquad i<m.
+\]
+Then $\operatorname{div}_{x'}u=-\int\partial_s v_m\,ds=0$.
+By induction choose a skew potential $B$ for $u$. For a smooth compactly
+supported scalar $\chi$ of integral one, set
+\[
+ A_{ij}=\chi(s)B_{ij}\quad(i,j<m),\qquad
+ A_{im}=-A_{mi}=\int_{-\infty}^s
+ [v_i(t,x',r)-\chi(r)u_i(t,x')]\,dr
+ \quad(i<m)
+\]
+and $A_{mm}=0$. The integral vanishes beyond both ends of a bounded
+interval because its integrand has zero integral. All operations preserve
+smooth time dependence and compact support away from the time endpoints.
+For $i<m$, summing derivatives gives $\chi u_i+v_i-\chi u_i=v_i$.
+For the last row it gives
+$-\int_{-\infty}^s\operatorname{div}_{x'}v'(t,x',r)\,dr=v_m(t,x',s)$,
+where $v'$ consists of the first $m-1$ components.
+
+\emph{Approximate the potential.}
+Extend $A$ by zero. The convolutions $A*\eta_h$ converge in $C^2$
+by uniform continuity of each derivative through order two. For fixed
+small $h$, approximate
+\[
+ (A*\eta_h)(z)=\int A(y)\eta_h(z-y)\,dy
+\]
+by Riemann sums. Uniform continuity on a common compact set gives
+uniform convergence for all derivatives through order two by
+differentiating the kernel. The coefficients are skew and the basis
+balls stay inside the time strip for sufficiently small $h$.
+Taking both errors below $1/n$ yields networks supported in a fixed
+compact set. There $w^{-1}$ and its first derivatives are bounded,
+so applying the velocity formula gives the assertion.
+\end{proof}
+
+\begin{thm}[Dynamic closure]\label{th:nd}
+For $m\ge2$, the velocity class defined in Section~\ref{sec:vel} satisfies
+\[
+ \boxed{\overline{\dn[G_0]}=\overline{\calD[G_0]}=\calF[\mu].}
+\]
+\end{thm}
+\begin{proof}
+Given $b\in\calB$, take the approximants from Lemma~\ref{th:density}.
+Integrating backwards from the same terminal point and applying
+Gronwall's inequality gives
+\[
+ \|U_{b_n}-U_b\|_\infty\le
+ e^{\|D_xb\|_\infty}\int_0^1\|b_n(t)-b(t)\|_\infty\,dt\to0.
+\]
+The inverse flows preserve $\gamma$ by Lemma~\ref{lem:flow}.
+Lemma~\ref{lem:comp} therefore gives $G_0\circ U_{b_n}\to G_0\circ U_b$
+in $L^2(\gamma)$. Thus every dynamic
+representative lies in $\overline{\dn[G_0]}$, and Theorem~\ref{th:dyn} proves
+the equality since $\dn[G_0]\subseteq\calD[G_0]$.
+\end{proof}
+Thus for every $G\in\calF[\mu]$ some sequence $G_0\circ U_{b_n}\to G$
+preserves the law exactly at every step. For the twist $H$ above neither a direct
+ReLU sequence of that law nor a Gaussian-preserving ReLU rearrangement
+sequence from the identity can converge to it. The dynamic conclusion
+uses exact integration. A time discretization requires its own analysis.
+
+
+
+\begin{thebibliography}{9}
+\bibitem{Brenier1991} Y. Brenier. Polar factorization and monotone rearrangement
+of vector-valued functions. \emph{Comm. Pure Appl. Math.} 44 (1991), 375--417.
+\bibitem{Brenier2003} Y. Brenier and W. Gangbo.
+\href{https://www.math.ucla.edu/~wgangbo/publications/brenieg.pdf}
+{$L^p$ approximation of maps by diffeomorphisms}.
+\emph{Calc. Var. Partial Differential Equations} 16 (2003), 147--164.
+\bibitem{Kallenberg2002} O. Kallenberg. \emph{Foundations of Modern Probability}.
+2nd ed., Springer, 2002.
+\end{thebibliography}
 \end{document}
